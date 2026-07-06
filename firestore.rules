@@ -1,0 +1,206 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // =========================================================================
+    // GLOBAL HELPER FUNCTIONS
+    // =========================================================================
+
+    // Check if the user is logged in
+    function isAuth() {
+      return request.auth != null;
+    }
+
+    // Get the user's record from the users collection
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    // Retrieve the user's role
+    function getUserRole() {
+      return getUserData().role;
+    }
+
+    // Check if the manager is assigned to the given employee ID
+    function isManagerOfEmployee(employeeId) {
+      return get(/databases/$(database)/documents/users/$(employeeId)).data.managerId == request.auth.uid;
+    }
+
+    // Check if the current manager is the manager of all targets (max 5 checks)
+    function isManagerOfAll(targetIds) {
+      return targetIds.size() > 0 &&
+             get(/databases/$(database)/documents/users/$(targetIds[0])).data.managerId == request.auth.uid &&
+             (targetIds.size() < 2 || get(/databases/$(database)/documents/users/$(targetIds[1])).data.managerId == request.auth.uid) &&
+             (targetIds.size() < 3 || get(/databases/$(database)/documents/users/$(targetIds[2])).data.managerId == request.auth.uid) &&
+             (targetIds.size() < 4 || get(/databases/$(database)/documents/users/$(targetIds[3])).data.managerId == request.auth.uid) &&
+             (targetIds.size() < 5 || get(/databases/$(database)/documents/users/$(targetIds[4])).data.managerId == request.auth.uid);
+    }
+
+    // Check if an assignment is targeted to the logged-in user
+    function isAssignedToUser(assignment) {
+      return assignment.status == 'published' && (
+        assignment.assignedTo.scope == 'org' ||
+        (assignment.assignedTo.scope == 'employee' && assignment.assignedTo.targetIds.hasAny([request.auth.uid])) ||
+        (assignment.assignedTo.scope == 'department' && assignment.assignedTo.targetIds.hasAny([getUserData().department])) ||
+        (assignment.assignedTo.scope == 'team' && assignment.assignedTo.targetIds.hasAny([getUserData().department]))
+      );
+    }
+
+    // =========================================================================
+    // USERS COLLECTION
+    // =========================================================================
+    match /users/{uid} {
+      allow read: if isAuth();
+      // Allow users to edit their own profile, or System Admins, CHRO, CEO, & LD to modify user directories
+      allow write: if isAuth() && (request.auth.uid == uid || getUserRole() in ['admin', 'chro', 'ceo', 'ld']);
+    }
+
+    // =========================================================================
+    // DEPARTMENTS & COURSES COLLECTIONS
+    // =========================================================================
+    match /departments/{id} {
+      allow read: if isAuth();
+      allow write: if isAuth() && (getUserRole() in ['admin', 'ld', 'chro', 'ceo']);
+    }
+
+    match /teams/{id} {
+      allow read: if isAuth();
+      allow write: if isAuth() && (getUserRole() in ['admin', 'chro', 'ceo', 'teamlead', 'manager']);
+    }
+
+    match /courses/{id} {
+      allow read: if isAuth();
+      allow write: if isAuth() && (getUserRole() in ['ld', 'chro', 'admin', 'ceo']);
+    }
+
+    // =========================================================================
+    // SYSTEM SETTINGS COLLECTION
+    // =========================================================================
+    match /system/{id} {
+      allow read: if isAuth();
+      allow write: if isAuth() && (getUserRole() in ['admin', 'ceo', 'chro']);
+    }
+
+    // =========================================================================
+    // CERTIFICATES & CHAT HISTORY
+    // =========================================================================
+    match /certificates/{id} {
+      allow read: if isAuth();
+      allow write: if isAuth() && (
+        (request.resource != null && request.resource.data.uid == request.auth.uid) || 
+        (resource != null && resource.data.uid == request.auth.uid)
+      );
+    }
+
+    match /chat_history/{id} {
+      allow read: if isAuth() && (
+        resource.data.uid == request.auth.uid || 
+        getUserRole() in ['admin', 'teamlead', 'manager']
+      );
+      allow write: if isAuth() && (
+        (request.resource != null && request.resource.data.uid == request.auth.uid) || 
+        (resource != null && resource.data.uid == request.auth.uid)
+      );
+    }
+
+    // =========================================================================
+    // ASSIGNMENTS COLLECTION
+    // =========================================================================
+    match /assignments/{id} {
+      // 1. Read Access:
+      // - Administrative roles can view all assignments.
+      // - Employees can only read assignments assigned to them (by org, employee id, or department).
+      allow read: if isAuth() && (
+        getUserRole() in ['ld', 'chro', 'teamlead', 'manager', 'ceo', 'admin'] ||
+        isAssignedToUser(resource.data)
+      );
+
+      // 2. Create Access:
+      // - L&D, CHRO, CEO, and System Admin can create any assignment (including org-wide).
+      // - Team Leads can only create assignments if scoped to their direct reports (where managerId === their uid).
+      allow create: if isAuth() && (
+        (getUserRole() in ['ld', 'chro', 'ceo', 'admin']) ||
+        ((getUserRole() in ['teamlead', 'manager']) &&
+         request.resource.data.createdBy.uid == request.auth.uid &&
+         request.resource.data.assignedTo.scope == 'employee' &&
+         isManagerOfAll(request.resource.data.assignedTo.targetIds))
+      );
+
+      // 3. Update/Delete Access:
+      // - L&D, CHRO, CEO, and System Admin can update/delete any assignment.
+      // - Team Leads can update/delete their own created assignments, scoped to their direct reports.
+      allow update, delete: if isAuth() && (
+        (getUserRole() in ['ld', 'chro', 'ceo', 'admin']) ||
+        ((getUserRole() in ['teamlead', 'manager']) &&
+         resource.data.createdBy.uid == request.auth.uid &&
+         request.resource.data.createdBy.uid == request.auth.uid &&
+         request.resource.data.assignedTo.scope == 'employee' &&
+         isManagerOfAll(request.resource.data.assignedTo.targetIds))
+      );
+    }
+
+    // =========================================================================
+    // ASSIGNMENT SUBMISSIONS COLLECTION
+    // =========================================================================
+    match /assignmentSubmissions/{id} {
+      // 1. Read Access:
+      // - Employees can read their own submissions.
+      // - Administrative roles (L&D, CHRO, CEO, Admin) can read all submissions.
+      // - Team Leads can read submissions from employees under their direct management.
+      allow read: if isAuth() && (
+        request.auth.uid == resource.data.employeeId ||
+        getUserRole() in ['ld', 'chro', 'ceo', 'admin'] ||
+        ((getUserRole() in ['teamlead', 'manager']) && isManagerOfEmployee(resource.data.employeeId))
+      );
+
+      // 2. Create Access:
+      // - Employees can only create submissions for themselves.
+      allow create: if isAuth() && (
+        request.auth.uid == request.resource.data.employeeId
+      );
+
+      // 3. Update Access:
+      // - Employees can update their own answers and progress states.
+      // - L&D, CHRO, CEO, and System Admin can grade or review any submission.
+      // - Team Leads can grade or review submissions from employees under their direct management.
+      allow update: if isAuth() && (
+        (request.auth.uid == resource.data.employeeId && request.auth.uid == request.resource.data.employeeId) ||
+        (getUserRole() in ['ld', 'chro', 'ceo', 'admin']) ||
+        ((getUserRole() in ['teamlead', 'manager']) && isManagerOfEmployee(resource.data.employeeId))
+      );
+
+      // 4. Delete Access:
+      // - Only L&D, CHRO, CEO, System Admin, or the employee themselves can delete a submission.
+      allow delete: if isAuth() && (
+        getUserRole() in ['ld', 'chro', 'ceo', 'admin'] ||
+        request.auth.uid == resource.data.employeeId
+      );
+    }
+
+    // =========================================================================
+    // ADDITIONAL SYSTEM COLLECTIONS (Notifications, Audits, Learning progress)
+    // =========================================================================
+
+    match /notifications/{id} {
+      allow read: if isAuth() && resource.data.userId == request.auth.uid;
+      allow create: if isAuth();
+      allow update, delete: if isAuth() && resource.data.userId == request.auth.uid;
+    }
+
+    match /auditLogs/{id} {
+      allow read: if isAuth() && (getUserRole() in ['admin', 'ceo', 'chro']);
+      allow create: if isAuth();
+      allow update, delete: if false; // Audit logs are read-only and permanent
+    }
+
+    match /learning_progress/{uid} {
+      allow read: if isAuth() && (request.auth.uid == uid || getUserRole() in ['ld', 'chro', 'ceo', 'admin', 'teamlead', 'manager']);
+      allow write: if isAuth() && (request.auth.uid == uid || getUserRole() in ['ld', 'chro', 'ceo', 'admin']);
+    }
+
+    match /career_paths/{uid} {
+      allow read: if isAuth() && (request.auth.uid == uid || getUserRole() in ['ld', 'chro', 'ceo', 'admin', 'teamlead', 'manager']);
+      allow write: if isAuth() && (request.auth.uid == uid || getUserRole() in ['ld', 'chro', 'ceo', 'admin']);
+    }
+  }
+}

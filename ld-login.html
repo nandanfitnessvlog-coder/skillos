@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillOS | L&D Login</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Style Sheets -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/portal.css">
+</head>
+<body class="dark-theme">
+
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+
+    <div class="login-container">
+        
+        <div class="login-card glassmorphic animate-slide-up">
+            
+            <div class="login-header">
+                <div class="logo-wrapper" style="background: var(--secondary-gradient);">
+                    <i class="fa-solid fa-chalkboard-user"></i>
+                </div>
+                <h2 id="login-title">L&D Portal</h2>
+                <p id="login-subtitle">Sign in to manage curriculum materials and upskilling pathways.</p>
+            </div>
+
+            <form id="form-auth" onsubmit="return false;">
+                
+                <div class="form-group" id="group-fullname" style="display: none;">
+                    <label for="auth-fullname">Full Name</label>
+                    <div class="input-icon-wrapper">
+                        <i class="fa-solid fa-user"></i>
+                        <input type="text" class="custom-input" id="auth-fullname" placeholder="Jane Smith">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="auth-email">Corporate Email</label>
+                    <div class="input-icon-wrapper">
+                        <i class="fa-solid fa-envelope"></i>
+                        <input type="email" class="custom-input" id="auth-email" placeholder="ld@company.com" required autocomplete="email">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="auth-password">Password</label>
+                    <div class="input-icon-wrapper">
+                        <i class="fa-solid fa-lock"></i>
+                        <input type="password" class="custom-input" id="auth-password" placeholder="••••••••" required autocomplete="current-password">
+                    </div>
+                    <a href="#" id="link-forgot-pw" style="font-size: 11px; color: var(--secondary); text-decoration: none; margin-top: 6px; display: block; text-align: right;">Forgot Password?</a>
+                </div>
+
+                <div class="form-group" id="group-dept" style="display: none;">
+                    <label for="auth-dept">Department</label>
+                    <div class="input-icon-wrapper">
+                        <i class="fa-solid fa-building"></i>
+                        <select class="custom-input" id="auth-dept" style="padding-left: 40px; background-color: var(--input-bg);">
+                            <option value="hr">HR & Recruiting</option>
+                            <option value="engineering">Engineering</option>
+                            <option value="data">Data & Analytics</option>
+                            <option value="marketing">Marketing & Sales</option>
+                            <option value="finance">Finance & Ops</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary" id="btn-submit" style="background: var(--secondary-gradient); box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4);">Sign In</button>
+                <button type="button" class="btn btn-secondary" id="btn-demo-login" style="width: 100%; margin-top: 10px; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: var(--text-primary); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                    <i class="fa-solid fa-bolt" style="color: var(--warning);"></i>
+                    <span>Quick Demo Login</span>
+                </button>
+            </form>
+            <div class="auth-divider">
+                <span>OR</span>
+            </div>
+            <button class="btn-google" id="btn-google-login">
+                <i class="fa-brands fa-google" style="color: #4285F4;"></i>
+                <span>Continue with Google</span>
+            </button>
+            <div class="auth-switch">
+                <span id="text-switch">Don't have an account? <span>Register</span></span>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Custom Forgot Password Modal -->
+    <div id="forgot-modal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); backdrop-filter: blur(8px); z-index: 1000; justify-content: center; align-items: center;">
+        <div class="panel-card glassmorphic animate-slide-up" style="width: 400px; max-width: 90%; padding: 24px; display: flex; flex-direction: column; gap: 16px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3>Recover Password</h3>
+                <button id="btn-close-forgot" style="background: none; border: none; color: var(--text-secondary); font-size: 20px; cursor: pointer;"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <p style="font-size: 13px; color: var(--text-secondary);">Enter your corporate email address to retrieve your credentials.</p>
+            <div class="form-group" style="margin-bottom: 0;">
+                <label style="font-weight: 500; font-size: 12px; margin-bottom: 6px; display: block;">Corporate Email</label>
+                <input type="email" id="forgot-email-input" class="custom-input" placeholder="name@company.com" style="width: 100%; background-color: var(--input-bg);">
+            </div>
+            <button id="btn-submit-forgot" class="btn btn-primary" style="width: 100%;">Retrieve Credentials</button>
+            <div id="forgot-result-box" style="display: none; background: rgba(255,255,255,0.02); border: 1px solid var(--border-color); padding: 15px; border-radius: var(--radius-sm); font-size: 13px; flex-direction: column; gap: 8px;">
+                <!-- Result content -->
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initTheme, showToast } from './js/app.js';
+        import { loginUser, registerUser, loginWithGoogle, recoverUserPassword } from './js/auth.js';
+
+        initTheme();
+
+        const forgotModal = document.getElementById('forgot-modal');
+        const btnCloseForgot = document.getElementById('btn-close-forgot');
+        const btnSubmitForgot = document.getElementById('btn-submit-forgot');
+        const forgotEmailInput = document.getElementById('forgot-email-input');
+        const forgotResultBox = document.getElementById('forgot-result-box');
+
+        document.getElementById('link-forgot-pw')?.addEventListener('click', (e) => {
+            e.preventDefault();
+            forgotResultBox.style.display = 'none';
+            forgotEmailInput.value = '';
+            forgotModal.style.display = 'flex';
+        });
+
+        btnCloseForgot.addEventListener('click', () => {
+            forgotModal.style.display = 'none';
+        });
+
+        btnSubmitForgot.addEventListener('click', async () => {
+            const email = forgotEmailInput.value.trim();
+            if (!email) {
+                alert("Please enter your email.");
+                return;
+            }
+            btnSubmitForgot.disabled = true;
+            btnSubmitForgot.innerText = "Searching...";
+            try {
+                const creds = await recoverUserPassword(email);
+                forgotResultBox.innerHTML = `
+                    <div style="color:var(--secondary); font-weight:600; font-size:14px; margin-bottom:4px;">Account Found!</div>
+                    <div style="color:var(--text-secondary)"><strong>Name:</strong> ${creds.name}</div>
+                    <div style="color:var(--text-secondary)"><strong>Role:</strong> ${creds.role.toUpperCase()}</div>
+                    <div style="color:var(--text-primary); margin-top: 6px; padding: 6px; background: rgba(255,255,255,0.03); border-radius:4px;"><strong>Password:</strong> <span style="font-family: monospace; font-size: 14px; color: var(--warning);">${creds.password}</span></div>
+                `;
+                forgotResultBox.style.display = 'flex';
+            } catch (err) {
+                forgotResultBox.innerHTML = `
+                    <div style="color:var(--danger); font-weight:600;">Error</div>
+                    <div style="color:var(--text-muted);">${err.message}</div>
+                `;
+                forgotResultBox.style.display = 'flex';
+            } finally {
+                btnSubmitForgot.disabled = false;
+                btnSubmitForgot.innerText = "Retrieve Credentials";
+            }
+        });
+
+        document.getElementById('btn-google-login').addEventListener('click', async () => {
+            const btnGoogle = document.getElementById('btn-google-login');
+            btnGoogle.disabled = true;
+            btnGoogle.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Connecting Google...`;
+            await loginWithGoogle('ld');
+            btnGoogle.disabled = false;
+            btnGoogle.innerHTML = `<i class="fa-brands fa-google" style="color: #4285F4;"></i> <span>Continue with Google</span>`;
+        });
+
+        const form = document.getElementById('form-auth');
+        const title = document.getElementById('login-title');
+        const subtitle = document.getElementById('login-subtitle');
+        const nameGroup = document.getElementById('group-fullname');
+        const deptGroup = document.getElementById('group-dept');
+        const btnSubmit = document.getElementById('btn-submit');
+        const authSwitchBtn = document.getElementById('text-switch');
+
+        function generateRandomPassword() {
+            const chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*";
+            let pw = "";
+            for (let i = 0; i < 10; i++) {
+                pw += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return pw;
+        }
+
+        let isRegisterMode = false;
+
+        authSwitchBtn.addEventListener('click', () => {
+            isRegisterMode = !isRegisterMode;
+            const passwordInput = document.getElementById('auth-password');
+            if (isRegisterMode) {
+                title.innerText = "Register L&D Account";
+                subtitle.innerText = "Create your SkillOS L&D Coordinator account.";
+                nameGroup.style.display = "flex";
+                deptGroup.style.display = "flex";
+                btnSubmit.innerText = "Register";
+                authSwitchBtn.innerHTML = "Already have an account? <span>Sign In</span>";
+                document.getElementById('auth-fullname').required = true;
+                
+                passwordInput.value = generateRandomPassword();
+                passwordInput.type = "text";
+                showToast("Temporary password auto-generated! Please copy and save it.", "info");
+            } else {
+                title.innerText = "L&D Portal";
+                subtitle.innerText = "Sign in to manage curriculum materials and upskilling pathways.";
+                nameGroup.style.display = "none";
+                deptGroup.style.display = "none";
+                btnSubmit.innerText = "Sign In";
+                authSwitchBtn.innerHTML = "Don't have an account? <span>Register</span>";
+                document.getElementById('auth-fullname').removeAttribute('required');
+                
+                passwordInput.value = "";
+                passwordInput.type = "password";
+            }
+        });
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('auth-email').value;
+            const password = document.getElementById('auth-password').value;
+
+            if (isRegisterMode) {
+                const name = document.getElementById('auth-fullname').value;
+                const dept = document.getElementById('auth-dept').value;
+                btnSubmit.disabled = true;
+                btnSubmit.innerText = "Registering...";
+                await registerUser(name, email, password, 'ld', dept);
+                btnSubmit.disabled = false;
+                btnSubmit.innerText = "Register";
+            } else {
+                btnSubmit.disabled = true;
+                btnSubmit.innerText = "Verifying...";
+                await loginUser(email, password, 'ld');
+                btnSubmit.disabled = false;
+                btnSubmit.innerText = "Sign In";
+            }
+        });
+        document.getElementById('btn-demo-login')?.addEventListener('click', async () => {
+            const btnDemo = document.getElementById('btn-demo-login');
+            btnDemo.disabled = true;
+            btnDemo.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Logging in...`;
+            try {
+                await loginUser('ld@company.com', 'password123', 'ld');
+            } catch (err) {
+                showToast("Demo login failed: " + err.message, "error");
+            } finally {
+                btnDemo.disabled = false;
+                btnDemo.innerHTML = `<i class="fa-solid fa-bolt" style="color: var(--warning);"></i> <span>Quick Demo Login</span>`;
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillOS | CHRO - Assign Tasks</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Style Sheets -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <style>
+        .question-builder-item {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-color);
+            padding: 16px;
+            border-radius: var(--radius-sm);
+            margin-bottom: 12px;
+            position: relative;
+        }
+        .btn-remove-question {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            color: var(--danger);
+            cursor: pointer;
+            border: none;
+            background: none;
+        }
+    </style>
+</head>
+<body class="dark-theme">
+
+    <div class="app-container">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <img src="images/logo.svg" alt="SkillOS Logo" class="brand-logo-img">
+            </div>
+            <nav class="sidebar-menu">
+                <a href="chro-dashboard.html" class="menu-item">
+                    <i class="fa-solid fa-gauge-high"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="chro-analytics.html" class="menu-item">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span>Talent Analytics</span>
+                </a>
+                <a href="chro-add-people.html" class="menu-item">
+                    <i class="fa-solid fa-user-plus"></i>
+                    <span>Add People</span>
+                </a>
+                <a href="chro-directory.html" class="menu-item">
+                    <i class="fa-solid fa-users"></i>
+                    <span>Performance & Directory</span>
+                </a>
+                <a href="chro-assign-task.html" class="menu-item active">
+                    <i class="fa-solid fa-tasks"></i>
+                    <span>Assign Tasks</span>
+                </a>
+                <a href="view-employee-skills.html" class="menu-item">
+                    <i class="fa-solid fa-brain"></i>
+                    <span>View Employee Skills</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="avatar avatar-initials" id="user-sidebar-avatar" style="background-color: #8b5cf6;">C</div>
+                    <div class="user-info">
+                        <span class="user-name" id="user-display-email">Loading...</span>
+                        <span class="user-role">CHRO ADMIN</span>
+                    </div>
+                    <button class="logout-btn" id="btn-logout" title="Sign Out">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Content Area -->
+        <div class="content-wrapper">
+            <header class="top-navbar">
+                <div class="search-bar">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" placeholder="Search tasks, configurations...">
+                </div>
+                <div class="navbar-actions">
+                    <div class="sync-indicator">
+                        <span class="status-dot pulsing" style="background-color: #8b5cf6;"></span>
+                        <span>CHRO Terminal</span>
+                    </div>
+                    <button class="icon-btn" id="btn-theme-toggle">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                </div>
+            </header>
+
+            <main class="main-content">
+                <div class="section-header animate-slide-up">
+                    <div>
+                        <span class="text-gradient uppercase tracking-widest font-semibold text-xs">Workforce Directives</span>
+                        <h1>Publish Up-skilling Directive</h1>
+                    </div>
+                </div>
+
+                <div class="layout-grid animate-slide-up" style="grid-template-columns: 1.5fr 1fr; gap: 24px;">
+                    
+                    <!-- Task Assignment Form -->
+                    <div class="panel-card glassmorphic" style="padding: 30px;">
+                        <h3><i class="fa-solid fa-tasks" style="color: var(--secondary); margin-right: 8px;"></i>Create Assignment</h3>
+                        
+                        <form id="form-assign-task" onsubmit="return false;" style="margin-top: 15px;">
+                            <div class="form-group" style="margin-bottom: 16px;">
+                                <label style="font-weight: 500; font-size: 13px; margin-bottom: 6px;">Directive Title</label>
+                                <input type="text" id="task-title" class="custom-input" placeholder="e.g. AWS Cloud Foundation Training" required style="width: 100%; background-color: var(--input-bg);">
+                            </div>
+
+                            <div class="form-group" style="margin-bottom: 16px;">
+                                <label style="font-weight: 500; font-size: 13px; margin-bottom: 6px;">Directive Description</label>
+                                <textarea id="task-desc" class="custom-input" placeholder="Explain the upskilling goals, required courses, and outcomes..." required style="width: 100%; height: 80px; background-color: var(--input-bg); resize: none;"></textarea>
+                            </div>
+
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+                                <div class="form-group">
+                                    <label style="font-weight: 500; font-size: 13px; margin-bottom: 6px;">Assignment Target Scope</label>
+                                    <select id="task-scope" class="custom-input" style="width: 100%; background-color: var(--input-bg);" required>
+                                        <option value="employee">Individual Employee(s)</option>
+                                        <option value="team">Team (Squads)</option>
+                                        <option value="department">Division / Department</option>
+                                        <option value="org">Entire Organization (Org-wide)</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label style="font-weight: 500; font-size: 13px; margin-bottom: 6px;">Due Date</label>
+                                    <input type="date" id="task-duedate" class="custom-input" required style="width: 100%; background-color: var(--input-bg);">
+                                </div>
+                            </div>
+
+                            <!-- Scope Targets list -->
+                            <div class="form-group" id="scope-target-container" style="margin-bottom: 20px;">
+                                <label id="scope-target-label" style="font-weight: 500; font-size: 13px; margin-bottom: 6px;">Select Targeted Personnel</label>
+                                <div id="scope-target-list" style="max-height: 120px; overflow-y: auto; background-color: var(--input-bg); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 8px; display: flex; flex-direction: column; gap: 6px;">
+                                    <!-- Populated dynamically -->
+                                </div>
+                            </div>
+
+                            <!-- Assessment Question Builder -->
+                            <div class="form-group" style="margin-bottom: 24px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                    <label style="font-weight: 500; font-size: 13px;">Upskilling Questions / Quiz (Optional)</label>
+                                    <div style="display: flex; gap: 8px;">
+                                        <button type="button" class="btn btn-secondary btn-sm" id="btn-ai-generate" style="font-size: 11px; padding: 4px 8px; background-color: var(--primary); border-color: var(--primary); color: white;"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Auto-Generate</button>
+                                        <button type="button" class="btn btn-secondary btn-sm" id="btn-add-mcq" style="font-size: 11px; padding: 4px 8px;">+ Add MCQ</button>
+                                        <button type="button" class="btn btn-secondary btn-sm" id="btn-add-text" style="font-size: 11px; padding: 4px 8px;">+ Add Free Text</button>
+                                    </div>
+                                </div>
+                                <div id="question-builder-container">
+                                    <!-- Questions are built here -->
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary" id="btn-task-submit" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                                <i class="fa-solid fa-paper-plane"></i> Publish Up-skilling Task
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Side Assignments Log List -->
+                    <div class="panel-card glassmorphic" style="display: flex; flex-direction: column;">
+                        <h3 style="margin-bottom: 12px;"><i class="fa-solid fa-clock-rotate-left" style="color: var(--primary); margin-right: 8px;"></i>Recent Assignments</h3>
+                        <div id="recent-assignments-list" style="overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 12px;">
+                            <div style="text-align: center; color: var(--text-muted); padding: 20px;">
+                                <i class="fa-solid fa-spinner fa-spin" style="font-size: 20px; margin-bottom: 6px; display: block; color: var(--primary);"></i>
+                                Loading recently published directives...
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </main>
+        </div>
+
+    </div>
+
+    <!-- Script loading -->
+    <script type="module">
+        import { initTheme, toggleTheme, showToast } from './js/app.js';
+        import { logoutSession } from './js/auth.js';
+        import { createAssignment, getAssignmentsCreatedBy } from './js/assignments.js';
+        import { triggerOnAssignmentPublish } from './js/notifications.js';
+        import { logAction } from './js/auditLog.js';
+        import { generateAIQuestions } from './js/ai-coach.js';
+        import { db, auth } from './firebase/firebase-config.js';
+        import { collection, onSnapshot, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+        // Initialize UI theme toggling
+        const themeBtn = document.getElementById('btn-theme-toggle');
+        if (themeBtn) {
+            themeBtn.addEventListener('click', () => toggleTheme(themeBtn));
+        }
+
+        // Initialize logout session hooks
+        const logoutBtn = document.getElementById('btn-logout');
+        if (logoutBtn) {
+            logoutBtn.addEventListener('click', () => logoutSession());
+        }
+
+        let currentUserProfile = null;
+        let globalEmployeesList = [];
+        let globalDepartmentsList = [];
+
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                currentUserProfile = { uid: user.uid, role: 'chro' }; // CHRO session guard
+                loadRecentAssignments(user.uid);
+
+                try {
+                    const docSnap = await getDoc(doc(db, 'users', user.uid));
+                    if (docSnap.exists()) {
+                        const data = docSnap.data();
+                        document.getElementById('user-display-email').innerText = data.name || data.email;
+                        const avatarEl = document.getElementById('user-sidebar-avatar');
+                        if (avatarEl) {
+                            avatarEl.style.backgroundColor = data.avatarColor || '#8b5cf6';
+                            avatarEl.innerText = (data.name || 'C').charAt(0).toUpperCase();
+                        }
+                    }
+                } catch (err) {
+                    console.warn("Failed loading user profile:", err);
+                }
+            }
+        });
+
+        // Load employees & departments snapshots
+        onSnapshot(collection(db, 'users'), (snapshot) => {
+            globalEmployeesList = [];
+            snapshot.forEach(doc => {
+                const data = doc.data();
+                if (data.role === 'employee') {
+                    globalEmployeesList.push({ uid: doc.id, ...data });
+                }
+            });
+            resolveScopeSelection();
+        });
+
+        onSnapshot(collection(db, 'departments'), (snapshot) => {
+            globalDepartmentsList = [];
+            snapshot.forEach(doc => {
+                globalDepartmentsList.push({ id: doc.id, ...doc.data() });
+            });
+            resolveScopeSelection();
+        });
+
+        // Scope Switch listener
+        const scopeSelect = document.getElementById('task-scope');
+        scopeSelect.addEventListener('change', () => resolveScopeSelection());
+
+        function resolveScopeSelection() {
+            const scope = scopeSelect.value;
+            const container = document.getElementById('scope-target-container');
+            const label = document.getElementById('scope-target-label');
+            const targetList = document.getElementById('scope-target-list');
+
+            if (scope === 'org') {
+                container.style.display = 'none';
+                return;
+            }
+
+            container.style.display = 'block';
+            targetList.innerHTML = '';
+
+            if (scope === 'employee') {
+                label.innerText = 'Select Targeted Personnel';
+                globalEmployeesList.forEach(emp => {
+                    const row = document.createElement('label');
+                    row.style.cssText = 'display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-primary); cursor: pointer;';
+                    row.innerHTML = `<input type="checkbox" name="target-ids" value="${emp.uid}"> ${emp.name} (${emp.department || 'general'})`;
+                    targetList.appendChild(row);
+                });
+            } else if (scope === 'team') {
+                label.innerText = 'Select Targeted Teams';
+                const teams = globalDepartmentsList.filter(d => d.isTeam);
+                if (teams.length === 0) {
+                    targetList.innerHTML = '<div style="font-size:12px;color:var(--text-muted);padding:8px;">No teams created yet.</div>';
+                }
+                teams.forEach(dept => {
+                    const row = document.createElement('label');
+                    row.style.cssText = 'display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-primary); cursor: pointer;';
+                    row.innerHTML = `<input type="checkbox" name="target-ids" value="${dept.id}"> ${dept.name}`;
+                    targetList.appendChild(row);
+                });
+            } else if (scope === 'department') {
+                label.innerText = 'Select Targeted Divisions';
+                const depts = globalDepartmentsList.filter(d => !d.isTeam);
+                depts.forEach(dept => {
+                    const row = document.createElement('label');
+                    row.style.cssText = 'display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-primary); cursor: pointer;';
+                    row.innerHTML = `<input type="checkbox" name="target-ids" value="${dept.id}"> ${dept.name} Division`;
+                    targetList.appendChild(row);
+                });
+            }
+        }
+
+        // Question builder logic
+        const qContainer = document.getElementById('question-builder-container');
+        let questionCount = 0;
+
+        function addMCQCard(questionText = '', options = ['', '', '', ''], correctAnswer = '') {
+            questionCount++;
+            const item = document.createElement('div');
+            item.className = 'question-builder-item';
+            item.setAttribute('data-type', 'mcq');
+            item.innerHTML = `
+                <button type="button" class="btn-remove-question"><i class="fa-solid fa-times"></i></button>
+                <div class="form-group" style="margin-bottom: 10px;">
+                    <label style="font-size: 11px; font-weight:600; color: var(--secondary);">Question ${questionCount} (MCQ)</label>
+                    <input type="text" class="custom-input q-title" placeholder="Enter question description..." value="${escapeHtml(questionText)}" required style="width: 100%; margin-top: 4px; background-color: var(--bg-primary);">
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px;">
+                    <input type="text" class="custom-input opt-val" placeholder="Option A" value="${escapeHtml(options[0] || '')}" required style="background-color: var(--bg-primary);">
+                    <input type="text" class="custom-input opt-val" placeholder="Option B" value="${escapeHtml(options[1] || '')}" required style="background-color: var(--bg-primary);">
+                    <input type="text" class="custom-input opt-val" placeholder="Option C" value="${escapeHtml(options[2] || '')}" style="background-color: var(--bg-primary);">
+                    <input type="text" class="custom-input opt-val" placeholder="Option D" value="${escapeHtml(options[3] || '')}" style="background-color: var(--bg-primary);">
+                </div>
+                <div class="form-group">
+                    <input type="text" class="custom-input q-correct" placeholder="Correct Answer (Exact Option Text)" value="${escapeHtml(correctAnswer)}" required style="width: 100%; background-color: var(--bg-primary);">
+                </div>
+            `;
+            item.querySelector('.btn-remove-question').addEventListener('click', () => item.remove());
+            qContainer.appendChild(item);
+        }
+
+        function addFreeTextCard(questionText = '', rubric = '') {
+            questionCount++;
+            const item = document.createElement('div');
+            item.className = 'question-builder-item';
+            item.setAttribute('data-type', 'free_text');
+            item.innerHTML = `
+                <button type="button" class="btn-remove-question"><i class="fa-solid fa-times"></i></button>
+                <div class="form-group">
+                    <label style="font-size: 11px; font-weight:600; color: var(--primary);">Question ${questionCount} (Free Text / Rubric)</label>
+                    <input type="text" class="custom-input q-title" placeholder="Enter question description..." value="${escapeHtml(questionText)}" required style="width: 100%; margin-top: 4px; background-color: var(--bg-primary);">
+                </div>
+                <div class="form-group" style="margin-top: 8px;">
+                    <input type="text" class="custom-input q-rubric" placeholder="Evaluation criteria or expected answer points..." value="${escapeHtml(rubric)}" required style="width: 100%; background-color: var(--bg-primary);">
+                </div>
+            `;
+            item.querySelector('.btn-remove-question').addEventListener('click', () => item.remove());
+            qContainer.appendChild(item);
+        }
+
+        function escapeHtml(str) {
+            return str
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function showAIPromptModal() {
+            return new Promise((resolve) => {
+                const modal = document.createElement('div');
+                modal.style.cssText = `
+                    position: fixed;
+                    top: 0; left: 0; width: 100%; height: 100%;
+                    background: rgba(0, 0, 0, 0.75);
+                    backdrop-filter: blur(8px);
+                    display: flex; align-items: center; justify-content: center;
+                    z-index: 99999;
+                    opacity: 0;
+                    transition: opacity 0.25s ease;
+                `;
+
+                const content = document.createElement('div');
+                content.style.cssText = `
+                    width: 90%;
+                    max-width: 400px;
+                    padding: 24px;
+                    border-radius: var(--radius-lg);
+                    background: #111126;
+                    border: 1px solid rgba(255, 255, 255, 0.15);
+                    box-shadow: 0 20px 25px -5px rgba(0,0,0,0.5);
+                    transform: scale(0.9);
+                    transition: transform 0.25s ease;
+                    color: var(--text-primary);
+                `;
+
+                content.innerHTML = `
+                    <h3 style="margin-top: 0; margin-bottom: 16px; font-size: 16px; color: var(--text-primary); display: flex; align-items: center; gap: 8px;">
+                        <i class="fa-solid fa-wand-magic-sparkles" style="color: var(--primary);"></i> AI Generator Config
+                    </h3>
+                    
+                    <div class="form-group" style="margin-bottom: 16px;">
+                        <label style="display: block; font-size: 12px; font-weight: 500; margin-bottom: 6px; color: var(--text-muted);">How many questions?</label>
+                        <input type="number" id="ai-modal-count" class="custom-input" min="1" max="10" value="3" style="width: 100%; background: var(--bg-primary);">
+                    </div>
+                    
+                    <div class="form-group" style="margin-bottom: 24px;">
+                        <label style="display: block; font-size: 12px; font-weight: 500; margin-bottom: 6px; color: var(--text-muted);">Question Format</label>
+                        <select id="ai-modal-type" class="custom-input" style="width: 100%; background: var(--bg-primary);">
+                            <option value="mixed">Mixed (MCQs &amp; Free Text)</option>
+                            <option value="mcq">MCQ (Multiple Choice Questions) Only</option>
+                            <option value="free_text">Free Text / Q&amp;A Only</option>
+                        </select>
+                    </div>
+                    
+                    <div style="display: flex; justify-content: flex-end; gap: 10px;">
+                        <button type="button" class="btn btn-secondary btn-sm" id="ai-modal-cancel" style="padding: 6px 12px; font-size: 12px; background: transparent; border: 1px solid var(--border-color); color: var(--text-primary);">Cancel</button>
+                        <button type="button" class="btn btn-primary btn-sm" id="ai-modal-generate" style="padding: 6px 16px; font-size: 12px; background-color: var(--primary); border-color: var(--primary); color: white;">Generate</button>
+                    </div>
+                `;
+
+                modal.appendChild(content);
+                document.body.appendChild(modal);
+
+                setTimeout(() => {
+                    modal.style.opacity = '1';
+                    content.style.transform = 'scale(1)';
+                }, 10);
+
+                const closeModal = (result) => {
+                    modal.style.opacity = '0';
+                    content.style.transform = 'scale(0.9)';
+                    setTimeout(() => {
+                        modal.remove();
+                        resolve(result);
+                    }, 250);
+                };
+
+                modal.querySelector('#ai-modal-cancel').addEventListener('click', () => closeModal(null));
+                modal.querySelector('#ai-modal-generate').addEventListener('click', () => {
+                    const count = parseInt(modal.querySelector('#ai-modal-count').value, 10) || 3;
+                    const type = modal.querySelector('#ai-modal-type').value;
+                    closeModal({ count, type });
+                });
+            });
+        }
+
+        document.getElementById('btn-add-mcq').addEventListener('click', () => addMCQCard());
+        document.getElementById('btn-add-text').addEventListener('click', () => addFreeTextCard());
+
+        // AI generate click handler
+        const btnAi = document.getElementById('btn-ai-generate');
+        if (btnAi) {
+            btnAi.addEventListener('click', async () => {
+                const topic = document.getElementById('task-title').value.trim();
+                if (!topic) {
+                    showToast("Please enter a Directive Title first to use as the AI generation topic.", "warning");
+                    return;
+                }
+
+                // Ask user configuration options
+                const config = await showAIPromptModal();
+                if (!config) return;
+
+                btnAi.disabled = true;
+                btnAi.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Generating...`;
+
+                try {
+                    const questions = await generateAIQuestions(topic, config.count, config.type);
+                    if (questions && questions.length > 0) {
+                        questions.forEach(q => {
+                            if (q.type === 'mcq') {
+                                addMCQCard(q.question, q.options, q.correctAnswer);
+                            } else if (q.type === 'free_text') {
+                                addFreeTextCard(q.question, q.rubric);
+                            }
+                        });
+                        showToast(`Successfully generated ${questions.length} questions for topic: "${topic}"!`, "success");
+                    } else {
+                        showToast("AI returned no questions.", "warning");
+                    }
+                } catch (err) {
+                    console.error("AI question generation failed:", err);
+                    showToast(`AI generation failed: ${err.message}`, "error");
+                } finally {
+                    btnAi.disabled = false;
+                    btnAi.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i> AI Auto-Generate`;
+                }
+            });
+        }
+
+        // Form Submit
+        const form = document.getElementById('form-assign-task');
+        const btnSubmit = document.getElementById('btn-task-submit');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const title = document.getElementById('task-title').value;
+            const description = document.getElementById('task-desc').value;
+            const scope = scopeSelect.value;
+            const dueDate = document.getElementById('task-duedate').value;
+
+            // Resolve targetIds
+            let targetIds = [];
+            if (scope !== 'org') {
+                const checked = document.querySelectorAll('input[name="target-ids"]:checked');
+                checked.forEach(cb => targetIds.push(cb.value));
+                if (targetIds.length === 0) {
+                    showToast("Please select at least one target employee or department.", "warning");
+                    return;
+                }
+            }
+
+            // Resolve questions
+            const questions = [];
+            const qItems = qContainer.querySelectorAll('.question-builder-item');
+            qItems.forEach(item => {
+                const type = item.getAttribute('data-type');
+                const questionText = item.querySelector('.q-title').value;
+
+                if (type === 'mcq') {
+                    const optionInputs = item.querySelectorAll('.opt-val');
+                    const options = Array.from(optionInputs).map(inp => inp.value.trim()).filter(val => val !== "");
+                    const correctAnswer = item.querySelector('.q-correct').value.trim();
+                    questions.push({
+                        question: questionText,
+                        type: 'mcq',
+                        options: options,
+                        correctAnswer: correctAnswer
+                    });
+                } else if (type === 'free_text') {
+                    const rubric = item.querySelector('.q-rubric').value.trim();
+                    questions.push({
+                        question: questionText,
+                        type: 'free_text',
+                        rubric: rubric
+                    });
+                }
+            });
+
+            btnSubmit.disabled = true;
+            btnSubmit.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Publishing Task...`;
+
+            try {
+                const payload = {
+                    title,
+                    description,
+                    assignedTo: {
+                        scope,
+                        targetIds
+                    },
+                    dueDate,
+                    questions,
+                    status: 'published'
+                };
+
+                const assignmentId = await createAssignment(payload, currentUserProfile);
+                
+                // Dispatches compliance notifications and log audits
+                await triggerOnAssignmentPublish(assignmentId);
+                await logAction(currentUserProfile.uid, currentUserProfile.role, 'create_assignment', 'assignment', assignmentId);
+
+                showToast("Directive published successfully!", "success");
+                form.reset();
+                qContainer.innerHTML = '';
+                questionCount = 0;
+                resolveScopeSelection();
+                loadRecentAssignments(currentUserProfile.uid);
+            } catch (err) {
+                console.error("Failed to publish assignment:", err);
+                showToast(`Failed to publish: ${err.message}`, "error");
+            } finally {
+                btnSubmit.disabled = false;
+                btnSubmit.innerHTML = `<i class="fa-solid fa-paper-plane"></i> Publish Up-skilling Task`;
+            }
+        });
+
+        // Load assignments list
+        async function loadRecentAssignments(uid) {
+            const listEl = document.getElementById('recent-assignments-list');
+            try {
+                const list = await getAssignmentsCreatedBy(uid);
+                listEl.innerHTML = '';
+
+                if (list.length === 0) {
+                    listEl.innerHTML = `<div style="text-align: center; color: var(--text-muted); padding: 20px;">No recently created directives found.</div>`;
+                    return;
+                }
+
+                list.forEach(task => {
+                    const date = task.dueDate ? new Date(task.dueDate).toLocaleDateString() : 'N/A';
+                    const div = document.createElement('div');
+                    div.style.cssText = 'background: rgba(255,255,255,0.02); border: 1px solid var(--border-color); padding: 15px; border-radius: var(--radius-sm);';
+                    div.innerHTML = `
+                        <div style="font-weight: 600; font-size: 13px; color: var(--text-primary);">${task.title}</div>
+                        <div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">
+                            <span>Scope: <b style="text-transform:uppercase;">${task.assignedTo.scope}</b></span> &bull; 
+                            <span>Due: <b>${date}</b></span>
+                        </div>
+                    `;
+                    listEl.appendChild(div);
+                });
+            } catch (err) {
+                console.error("Failed loading recent assignments:", err);
+                listEl.innerHTML = `<div style="text-align: center; color: var(--danger); padding: 20px;">Failed to load assignments: ${err.message}</div>`;
+            }
+        }
+    </script>
+</body>
+</html>

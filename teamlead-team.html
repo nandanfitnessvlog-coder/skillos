@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillOS | Manage Team</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Style Sheets -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body class="dark-theme">
+
+    <div class="app-container">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <img src="images/logo.svg" alt="SkillOS Logo" class="brand-logo-img">
+            </div>
+            <nav class="sidebar-menu">
+                <a href="teamlead-dashboard.html" class="menu-item">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="teamlead-team.html" class="menu-item active">
+                    <i class="fa-solid fa-users-viewfinder"></i>
+                    <span>My Team</span>
+                </a>
+                <a href="teamlead-assign-task.html" class="menu-item">
+                    <i class="fa-solid fa-tasks"></i>
+                    <span>Assign Tasks</span>
+                </a>
+                <a href="teamlead-reports.html" class="menu-item">
+                    <i class="fa-solid fa-file-waveform"></i>
+                    <span>Team Analytics</span>
+                </a>
+                <a href="view-employee-skills.html" class="menu-item">
+                    <i class="fa-solid fa-brain"></i>
+                    <span>View Employee Skills</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="avatar avatar-initials" id="user-sidebar-avatar" style="background-color: var(--warning);">T</div>
+                    <div class="user-info">
+                        <span class="user-name" id="user-display-email">Loading...</span>
+                        <span class="user-role">TEAM LEAD</span>
+                    </div>
+                    <button class="logout-btn" id="btn-logout" title="Sign Out">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Content Area -->
+        <div class="content-wrapper">
+            <header class="top-navbar">
+                <div class="search-bar">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" placeholder="Search team members, skills, targets...">
+                </div>
+                <div class="navbar-actions">
+                    <div class="sync-indicator">
+                        <span class="status-dot pulsing"></span>
+                        <span>Synced</span>
+                    </div>
+                    <button class="icon-btn" id="btn-theme-toggle">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                </div>
+            </header>
+
+            <main class="main-content">
+                <div class="section-header animate-slide-up">
+                    <div>
+                        <span class="text-gradient uppercase tracking-widest font-semibold text-xs">Roster</span>
+                        <h1>Manage Team Roster</h1>
+                    </div>
+                </div>
+
+                <div class="layout-grid animate-slide-up" style="grid-template-columns: 1.5fr 1fr; gap: 24px;">
+                    
+                    <!-- Team Competency Management (Roster) -->
+                    <div class="panel-card glassmorphic" style="padding: 24px;">
+                        <h3>Team Competency Management</h3>
+                        <div class="data-table-wrapper">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Member Name</th>
+                                        <th>Target Position</th>
+                                        <th>Skills Library</th>
+                                        <th>Add Target Skill</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="roster-table-body">
+                                    <tr>
+                                        <td colspan="5" style="text-align: center; color: var(--text-secondary);">Syncing team roster...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Build Team Roster Panel -->
+                    <div class="panel-card glassmorphic" style="padding: 24px; display: flex; flex-direction: column; justify-content: space-between;">
+                        <div>
+                            <h3><i class="fa-solid fa-user-plus" style="color: var(--secondary); margin-right: 8px;"></i>Build Team Roster</h3>
+                            <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 20px;">
+                                Add any employee from the organization directory to your team roster.
+                            </p>
+                            
+                            <div class="form-group" style="margin-bottom: 20px;">
+                                <label for="teamlead-add-member-select" style="font-weight: 500; font-size: 13px; margin-bottom: 6px; display: block;">Select Employee</label>
+                                <select id="teamlead-add-member-select" class="custom-input" style="width: 100%; background-color: var(--input-bg); padding: 8px 12px;">
+                                    <option value="">Select Employee...</option>
+                                </select>
+                            </div>
+                            
+                            <button id="btn-teamlead-add-member" class="btn btn-primary" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                                <i class="fa-solid fa-plus-circle"></i> Add to Team
+                            </button>
+                        </div>
+                        <div style="background: rgba(245,158,11,0.05); border: 1px solid rgba(245,158,11,0.15); padding: 15px; border-radius: var(--radius-sm); margin-top: 20px;">
+                            <span style="font-size: 12px; font-weight: 600; color: var(--warning); display: block; margin-bottom: 6px;"><i class="fa-solid fa-circle-info"></i> Direct Reports</span>
+                            <p style="font-size: 11px; color: var(--text-secondary); margin: 0;">
+                                Adding employees will set their manager pointer to you, allowing you to assign directives, quizzes, and trace their skills gap progress.
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+            </main>
+        </div>
+
+    </div>
+
+    <!-- Script connection -->
+    <script type="module">
+        import { assignTeamSkill, addEmployeeToTeam, removeEmployeeFromTeam, leadUserData } from './js/teamlead.js';
+        import { SKILL_LIBRARY, showToast } from './js/app.js';
+        import { db, auth } from './firebase/firebase-config.js';
+        import { collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        // Flatten skills
+        const masterSkills = [];
+        Object.keys(SKILL_LIBRARY).forEach(cat => {
+            SKILL_LIBRARY[cat].forEach(s => masterSkills.push(s));
+        });
+
+        let allEmployees = [];
+        let activeTeamUids = [];
+
+        // Track all employees in the organization in real-time
+        onSnapshot(collection(db, 'users'), (snapshot) => {
+            allEmployees = [];
+            snapshot.forEach(docSnap => {
+                const u = docSnap.data();
+                if (u.role === 'employee') {
+                    allEmployees.push(u);
+                }
+            });
+            populateAddMemberSelect();
+        });
+
+        function populateAddMemberSelect() {
+            const select = document.getElementById('teamlead-add-member-select');
+            if (!select) return;
+            select.innerHTML = '<option value="">Select Employee...</option>';
+
+            // Show employees not already on this team lead's roster
+            const candidates = allEmployees.filter(emp => emp.managerId !== leadUserData?.uid);
+            candidates.forEach(emp => {
+                const opt = document.createElement('option');
+                opt.value = emp.uid;
+                opt.innerText = `${emp.name} (${emp.email})`;
+                select.appendChild(opt);
+            });
+        }
+
+        // Add Member event handler
+        document.getElementById('btn-teamlead-add-member').addEventListener('click', async () => {
+            const employeeUid = document.getElementById('teamlead-add-member-select').value;
+            if (!employeeUid) {
+                showToast("Please select an employee to add.", "warning");
+                return;
+            }
+            if (!leadUserData) {
+                showToast("Team lead data not synced yet.", "error");
+                return;
+            }
+
+            const btn = document.getElementById('btn-teamlead-add-member');
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Adding...`;
+
+            await addEmployeeToTeam(employeeUid, leadUserData.uid, leadUserData.department || 'engineering');
+
+            btn.disabled = false;
+            btn.innerHTML = `<i class="fa-solid fa-plus-circle"></i> Add to Team`;
+        });
+
+        window.addEventListener('teamUpdated', (e) => {
+            const members = e.detail.members;
+            activeTeamUids = members.map(m => m.uid);
+            populateAddMemberSelect();
+
+            const body = document.getElementById('roster-table-body');
+            body.innerHTML = '';
+
+            if (members.length === 0) {
+                body.innerHTML = '<tr><td colspan="5" style="text-align:center;">No members listed under your team roster. Use the panel on the right to add personnel.</td></tr>';
+                return;
+            }
+
+            members.forEach(m => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${m.name}</strong><br><span style="font-size:11px;color:var(--text-muted);">${m.email}</span></td>
+                    <td>${m.targetRole || 'Not Chosen'}</td>
+                    <td>
+                        <div style="max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${(m.skills || []).join(', ')}">
+                            ${(m.skills || []).map(s => `<span class="badge" style="background:rgba(255,255,255,0.05); font-size:10px; margin-right:4px;">${s}</span>`).join('') || 'None'}
+                        </div>
+                    </td>
+                    <td>
+                        <select class="custom-input select-skill" style="padding: 6px 12px; font-size:12px; background-color: var(--input-bg); width: 160px;">
+                            <option value="">Select Skill target</option>
+                            ${masterSkills.map(s => `<option value="${s}" ${(m.skills || []).includes(s) ? 'disabled' : ''}>${s}</option>`).join('')}
+                        </select>
+                    </td>
+                    <td>
+                        <div style="display: flex; gap: 8px; justify-content: flex-start; align-items: center;">
+                            <button class="btn btn-primary btn-sm btn-assign" data-uid="${m.uid}" style="padding: 6px 10px; font-size:12px;">Assign</button>
+                            <button class="btn btn-danger btn-sm btn-remove" data-uid="${m.uid}" style="padding: 6px 10px; font-size:12px;" title="Remove from Team"><i class="fa-solid fa-user-minus"></i></button>
+                        </div>
+                    </td>
+                `;
+
+                tr.querySelector('.btn-assign').addEventListener('click', async () => {
+                    const skill = tr.querySelector('.select-skill').value;
+                    const btn = tr.querySelector('.btn-assign');
+                    if (!skill) return;
+
+                    btn.disabled = true;
+                    btn.innerText = "...";
+                    await assignTeamSkill(m.uid, skill);
+                    btn.disabled = false;
+                    btn.innerText = "Assign";
+                });
+
+                tr.querySelector('.btn-remove').addEventListener('click', async () => {
+                    if (confirm(`Remove ${m.name} from your team?`)) {
+                        const btn = tr.querySelector('.btn-remove');
+                        btn.disabled = true;
+                        btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i>`;
+                        await removeEmployeeFromTeam(m.uid);
+                    }
+                });
+
+                body.appendChild(tr);
+            });
+        });
+    </script>
+</body>
+</html>

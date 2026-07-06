@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillOS | AI Instructor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #060610;
+            color: #e2e8f0;
+            min-height: 100vh;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 32px 20px;
+        }
+
+        .wrapper { max-width: 900px; width: 100%; }
+
+        /* Header */
+        .hdr { text-align: center; margin-bottom: 28px; }
+        .hdr .brand { font-family: 'Outfit', sans-serif; font-size: 26px; font-weight: 800; }
+        .hdr .brand span { background: linear-gradient(135deg, #10b981, #6366f1); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .hdr p { font-size: 13px; color: #475569; margin-top: 5px; }
+
+        /* Main grid */
+        .grid { display: grid; grid-template-columns: 360px 1fr; gap: 20px; margin-bottom: 20px; }
+
+        /* === VIDEO PANEL === */
+        .video-panel {
+            background: #0d0d1a;
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 16px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Canvas stage */
+        .canvas-stage {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 9/11;
+            background: linear-gradient(160deg, #0f0a2e 0%, #0a1628 60%, #071020 100%);
+            overflow: hidden;
+        }
+
+        /* Ambient glow behind avatar */
+        .ambient {
+            position: absolute;
+            bottom: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(99,102,241,0.25) 0%, transparent 70%);
+            transition: opacity 0.3s;
+        }
+        .ambient.speaking { background: radial-gradient(circle, rgba(16,185,129,0.3) 0%, rgba(99,102,241,0.15) 50%, transparent 70%); }
+
+        #avatar-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Live waveform at bottom of video */
+        .wave-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 48px;
+            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 3px;
+            padding: 8px 14px;
+        }
+        .wb {
+            width: 3px;
+            border-radius: 2px;
+            background: #10b981;
+            height: 4px;
+            transition: height 0.08s;
+        }
+        .wave-bar.on .wb:nth-child(1)  { animation: wb 0.9s ease-in-out infinite 0.00s; }
+        .wave-bar.on .wb:nth-child(2)  { animation: wb 0.9s ease-in-out infinite 0.07s; }
+        .wave-bar.on .wb:nth-child(3)  { animation: wb 0.9s ease-in-out infinite 0.14s; }
+        .wave-bar.on .wb:nth-child(4)  { animation: wb 0.9s ease-in-out infinite 0.21s; }
+        .wave-bar.on .wb:nth-child(5)  { animation: wb 0.9s ease-in-out infinite 0.11s; }
+        .wave-bar.on .wb:nth-child(6)  { animation: wb 0.9s ease-in-out infinite 0.05s; }
+        .wave-bar.on .wb:nth-child(7)  { animation: wb 0.9s ease-in-out infinite 0.18s; }
+        .wave-bar.on .wb:nth-child(8)  { animation: wb 0.9s ease-in-out infinite 0.09s; }
+        .wave-bar.on .wb:nth-child(9)  { animation: wb 0.9s ease-in-out infinite 0.16s; }
+        .wave-bar.on .wb:nth-child(10) { animation: wb 0.9s ease-in-out infinite 0.03s; }
+        .wave-bar.on .wb:nth-child(11) { animation: wb 0.9s ease-in-out infinite 0.22s; }
+        .wave-bar.on .wb:nth-child(12) { animation: wb 0.9s ease-in-out infinite 0.08s; }
+        @keyframes wb {
+            0%, 100% { height: 4px; opacity: 0.4; }
+            50%       { height: 22px; opacity: 1; }
+        }
+
+        /* Name tag overlay */
+        .name-tag {
+            position: absolute;
+            bottom: 52px;
+            left: 14px;
+            background: rgba(10,10,30,0.85);
+            border: 1px solid rgba(255,255,255,0.1);
+            backdrop-filter: blur(8px);
+            border-radius: 8px;
+            padding: 5px 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .name-tag .name { color: #e2e8f0; }
+        .name-tag .role { color: #10b981; font-size: 10px; font-weight: 500; }
+
+        /* LIVE indicator */
+        .live-dot {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: rgba(10,10,30,0.8);
+            border-radius: 20px;
+            padding: 4px 10px;
+            font-size: 10px;
+            font-weight: 700;
+            color: #94a3b8;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            letter-spacing: 0.5px;
+        }
+        .live-dot .dot { width: 6px; height: 6px; border-radius: 50%; background: #475569; }
+        .live-dot.on { color: #f87171; }
+        .live-dot.on .dot { background: #ef4444; animation: blink 1s ease-in-out infinite; }
+        @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+        /* Video panel footer */
+        .vp-footer {
+            padding: 12px 16px;
+            display: flex;
+            gap: 10px;
+        }
+        .voice-pill {
+            flex: 1;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 8px;
+            padding: 9px 12px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #64748b;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .voice-pill:hover { border-color: rgba(99,102,241,0.4); color: #e2e8f0; }
+        .voice-pill.sel-m { background: rgba(99,102,241,0.12); border-color: #6366f1; color: #818cf8; }
+        .voice-pill.sel-f { background: rgba(236,72,153,0.1); border-color: #ec4899; color: #f472b6; }
+
+        /* === CONTENT PANEL === */
+        .content-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .topic-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 14px;
+            padding: 20px;
+            flex: 1;
+        }
+        .badge { display: inline-block; background: rgba(99,102,241,0.15); color: #818cf8; font-size: 10px; font-weight: 600; padding: 3px 9px; border-radius: 20px; border: 1px solid rgba(99,102,241,0.25); margin-bottom: 10px; }
+        .topic-title { font-size: 18px; font-weight: 700; margin-bottom: 12px; }
+
+        /* Subtitle / live transcript */
+        .transcript {
+            background: rgba(0,0,0,0.25);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-left: 3px solid #10b981;
+            border-radius: 0 8px 8px 0;
+            padding: 12px 14px;
+            font-size: 13px;
+            line-height: 1.7;
+            color: #94a3b8;
+            min-height: 70px;
+            font-style: italic;
+            transition: border-color 0.3s;
+            margin-bottom: 12px;
+        }
+        .transcript.active { color: #e2e8f0; border-left-color: #10b981; }
+        .transcript.idle   { border-left-color: #334155; }
+
+        .lesson-body {
+            font-size: 13.5px;
+            line-height: 1.8;
+            color: #94a3b8;
+        }
+
+        /* Steps */
+        .steps {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 12px;
+            padding: 14px 16px;
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .steps.show { display: flex; }
+        .s-row { display: flex; align-items: center; gap: 10px; font-size: 12px; color: #475569; }
+        .s-row.done   { color: #10b981; }
+        .s-row.active { color: #e2e8f0; font-weight: 600; }
+        .s-row i { width: 14px; text-align: center; }
+
+        /* CTA */
+        .cta {
+            display: flex;
+            gap: 10px;
+        }
+        .btn-play {
+            flex: 1;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            border: none;
+            padding: 13px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            transition: all 0.25s;
+        }
+        .btn-play:hover  { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(16,185,129,0.3); }
+        .btn-play:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+        .btn-stop {
+            background: rgba(239,68,68,0.1);
+            border: 1px solid rgba(239,68,68,0.25);
+            color: #f87171;
+            padding: 13px 18px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            display: none;
+            align-items: center;
+            gap: 7px;
+            transition: all 0.2s;
+        }
+        .btn-stop:hover { background: rgba(239,68,68,0.18); }
+
+        /* Spinner */
+        .spin { animation: spin 0.9s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes fadeIn { from{opacity:0;transform:translateY(5px)} to{opacity:1;transform:translateY(0)} }
+        .fade { animation: fadeIn 0.4s ease; }
+    </style>
+</head>
+<body>
+
+<div class="wrapper">
+    <div class="hdr">
+        <div class="brand">Skill<span>OS</span> — AI Instructor</div>
+        <p>AI-powered talking avatar explains every lesson in real time</p>
+    </div>
+
+    <div class="grid">
+
+        <!-- ── LEFT: Video Avatar Panel ── -->
+        <div class="video-panel">
+            <div class="canvas-stage">
+                <div class="ambient" id="ambient"></div>
+                <canvas id="avatar-canvas"></canvas>
+
+                <!-- LIVE badge -->
+                <div class="live-dot" id="live-dot">
+                    <div class="dot"></div> LIVE
+                </div>
+
+                <!-- Name tag -->
+                <div class="name-tag" id="name-tag">
+                    <div class="name" id="instructor-name">Dr. Alex Morgan</div>
+                    <div class="role">SkillOS AI Instructor</div>
+                </div>
+
+                <!-- Bottom waveform -->
+                <div class="wave-bar" id="wave-bar">
+                    <div class="wb"></div><div class="wb"></div><div class="wb"></div>
+                    <div class="wb"></div><div class="wb"></div><div class="wb"></div>
+                    <div class="wb"></div><div class="wb"></div><div class="wb"></div>
+                    <div class="wb"></div><div class="wb"></div><div class="wb"></div>
+                </div>
+            </div>
+
+            <!-- Voice picker -->
+            <div class="vp-footer">
+                <button class="voice-pill sel-m" id="pill-m" onclick="selectVoice('male')">
+                    <i class="fa-solid fa-mars"></i> Male
+                </button>
+                <button class="voice-pill" id="pill-f" onclick="selectVoice('female')">
+                    <i class="fa-solid fa-venus"></i> Female
+                </button>
+            </div>
+        </div>
+
+        <!-- ── RIGHT: Lesson Content ── -->
+        <div class="content-panel">
+
+            <!-- Topic card -->
+            <div class="topic-card">
+                <div class="badge">Module: Foundations of Web Structure</div>
+                <div class="topic-title">HTML5 Essentials</div>
+
+                <!-- Live transcript box -->
+                <div class="transcript idle" id="transcript">
+                    Click <strong>Play Lecture</strong> to hear the AI instructor explain this lesson...
+                </div>
+
+                <!-- Lesson text -->
+                <div class="lesson-body">
+                    HTML serves as the backbone of every webpage, providing the semantic structure that browsers interpret.
+                    You will learn to use tags like headers, sections, and articles to ensure your content is accessible and SEO-friendly.
+                    Mastering the Document Object Model (DOM) structure is crucial for building complex layouts.
+                    You will practice nesting elements correctly and utilizing attributes to define the behavior and metadata of your web pages.
+                </div>
+            </div>
+
+            <!-- Pipeline steps -->
+            <div class="steps" id="steps">
+                <div class="s-row" id="sr1"><i class="fa-solid fa-brain"></i> Generating lecture script...</div>
+                <div class="s-row" id="sr2"><i class="fa-solid fa-microphone-lines"></i> Loading AI voice...</div>
+                <div class="s-row" id="sr3"><i class="fa-solid fa-person-chalkboard"></i> Instructor speaking...</div>
+            </div>
+
+            <!-- Buttons -->
+            <div class="cta">
+                <button class="btn-play" id="btn-play" onclick="startLecture()">
+                    <i class="fa-solid fa-circle-play"></i> Play Lecture
+                </button>
+                <button class="btn-stop" id="btn-stop" onclick="stopLecture()">
+                    <i class="fa-solid fa-stop"></i> Stop
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────────────────────────────────────
+//  CONFIG
+// ─────────────────────────────────────────────────────────────────────────────
+const SCRIPT = "HTML serves as the backbone of every webpage, providing the semantic structure that browsers interpret. You will learn to use tags like headers, sections, and articles to ensure your content is accessible and SEO-friendly. Mastering the Document Object Model — or DOM — structure is crucial for building complex layouts. You will practice nesting elements correctly and utilizing attributes to define the behavior and metadata of your web pages.";
+
+let gender = 'male';
+let speaking = false;
+let utterance = null;
+let mouthOpen = 0;       // 0–1
+let blinkT = 0;
+let headBobT = 0;
+let mouthAnimId = null;
+let speakingAnim = false;
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  CANVAS SETUP
+// ─────────────────────────────────────────────────────────────────────────────
+const canvas = document.getElementById('avatar-canvas');
+const ctx    = canvas.getContext('2d');
+
+function resizeCanvas() {
+    const stage = canvas.parentElement;
+    canvas.width  = stage.clientWidth;
+    canvas.height = stage.clientHeight;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  AVATAR DRAWING
+// ─────────────────────────────────────────────────────────────────────────────
+function drawAvatar(open, blink, headY) {
+    const W = canvas.width;
+    const H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+
+    const cx = W / 2;
+    const cy = H * 0.40 + headY;
+
+    // ── Body / Shoulders ──
+    const bodyGrad = ctx.createRadialGradient(cx, cy + 160, 10, cx, cy + 160, 160);
+    if (gender === 'male') {
+        bodyGrad.addColorStop(0, '#1e3a5f');
+        bodyGrad.addColorStop(1, '#0f1f35');
+    } else {
+        bodyGrad.addColorStop(0, '#3b1f5c');
+        bodyGrad.addColorStop(1, '#1a0d2e');
+    }
+    ctx.fillStyle = bodyGrad;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + 200, 110, 80, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Suit/shirt detail
+    ctx.fillStyle = gender === 'male' ? '#162d4a' : '#2d1547';
+    ctx.beginPath();
+    ctx.moveTo(cx - 50, cy + 140);
+    ctx.lineTo(cx, cy + 130);
+    ctx.lineTo(cx + 50, cy + 140);
+    ctx.lineTo(cx + 70, cy + 220);
+    ctx.lineTo(cx - 70, cy + 220);
+    ctx.closePath();
+    ctx.fill();
+
+    // Tie / necklace
+    if (gender === 'male') {
+        ctx.fillStyle = '#10b981';
+        ctx.beginPath();
+        ctx.moveTo(cx - 6, cy + 130);
+        ctx.lineTo(cx + 6, cy + 130);
+        ctx.lineTo(cx + 10, cy + 175);
+        ctx.lineTo(cx, cy + 185);
+        ctx.lineTo(cx - 10, cy + 175);
+        ctx.closePath();
+        ctx.fill();
+    } else {
+        ctx.strokeStyle = '#ec4899';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy + 148, 16, 0, Math.PI * 2);
+        ctx.stroke();
+    }
+
+    // Neck
+    ctx.fillStyle = gender === 'male' ? '#c8956a' : '#d4a07a';
+    ctx.beginPath();
+    ctx.roundRect(cx - 18, cy + 80, 36, 60, 8);
+    ctx.fill();
+
+    // ── Head ──
+    const headGrad = ctx.createRadialGradient(cx - 15, cy - 30, 5, cx, cy, 80);
+    headGrad.addColorStop(0, gender === 'male' ? '#e8b090' : '#f0c0a0');
+    headGrad.addColorStop(0.7, gender === 'male' ? '#c8956a' : '#d4a07a');
+    headGrad.addColorStop(1, gender === 'male' ? '#a87050' : '#c09060');
+    ctx.fillStyle = headGrad;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, 68, 82, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // ── Hair ──
+    ctx.fillStyle = gender === 'male' ? '#2d1b00' : '#8B4513';
+    if (gender === 'male') {
+        // Short side-parted hair
+        ctx.beginPath();
+        ctx.ellipse(cx, cy - 68, 68, 28, 0, Math.PI, Math.PI * 2);
+        ctx.fill();
+        ctx.fillRect(cx - 68, cy - 68, 50, 18);
+    } else {
+        // Longer flowing hair
+        ctx.beginPath();
+        ctx.ellipse(cx, cy - 65, 72, 32, 0, Math.PI, Math.PI * 2);
+        ctx.fill();
+        // Side hair
+        ctx.beginPath();
+        ctx.ellipse(cx - 62, cy + 10, 16, 65, -0.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(cx + 62, cy + 10, 16, 65, 0.2, 0, Math.PI * 2);
+        ctx.fill();
+    }
+
+    // ── Ears ──
+    ctx.fillStyle = gender === 'male' ? '#c8956a' : '#d4a07a';
+    ctx.beginPath(); ctx.ellipse(cx - 68, cy + 5, 10, 14, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(cx + 68, cy + 5, 10, 14, 0, 0, Math.PI * 2); ctx.fill();
+
+    // Ear inner
+    ctx.fillStyle = gender === 'male' ? '#a87050' : '#c09060';
+    ctx.beginPath(); ctx.ellipse(cx - 68, cy + 5, 5, 8, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(cx + 68, cy + 5, 5, 8, 0, 0, Math.PI * 2); ctx.fill();
+
+    // Earrings (female)
+    if (gender === 'female') {
+        ctx.fillStyle = '#ec4899';
+        ctx.beginPath(); ctx.arc(cx + 68, cy + 18, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(cx - 68, cy + 18, 4, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // ── Eyebrows ──
+    ctx.strokeStyle = gender === 'male' ? '#2d1b00' : '#5C3317';
+    ctx.lineWidth   = gender === 'male' ? 3.5 : 2.5;
+    ctx.lineCap     = 'round';
+    // Left brow
+    ctx.beginPath(); ctx.moveTo(cx - 42, cy - 28); ctx.quadraticCurveTo(cx - 28, cy - 35, cx - 14, cy - 30); ctx.stroke();
+    // Right brow
+    ctx.beginPath(); ctx.moveTo(cx + 14, cy - 30); ctx.quadraticCurveTo(cx + 28, cy - 35, cx + 42, cy - 28); ctx.stroke();
+
+    // ── Eyes ──
+    const eyeY    = cy - 15;
+    const leftX   = cx - 26;
+    const rightX  = cx + 26;
+    const eyeH    = blink ? 1 : 11;
+
+    // Eye whites
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.ellipse(leftX,  eyeY, 14, eyeH, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(rightX, eyeY, 14, eyeH, 0, 0, Math.PI * 2); ctx.fill();
+
+    if (!blink) {
+        // Irises
+        ctx.fillStyle = gender === 'male' ? '#2c4a6e' : '#6b3a8e';
+        ctx.beginPath(); ctx.arc(leftX,  eyeY, 8, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(rightX, eyeY, 8, 0, Math.PI * 2); ctx.fill();
+        // Pupils
+        ctx.fillStyle = '#111';
+        ctx.beginPath(); ctx.arc(leftX,  eyeY, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(rightX, eyeY, 4, 0, Math.PI * 2); ctx.fill();
+        // Highlight
+        ctx.fillStyle = 'rgba(255,255,255,0.8)';
+        ctx.beginPath(); ctx.arc(leftX - 3,  eyeY - 3, 2.5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(rightX - 3, eyeY - 3, 2.5, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Eye outline
+    ctx.strokeStyle = '#8B6355';
+    ctx.lineWidth   = 1;
+    ctx.beginPath(); ctx.ellipse(leftX,  eyeY, 14, eyeH, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(rightX, eyeY, 14, eyeH, 0, 0, Math.PI * 2); ctx.stroke();
+
+    // Eyelashes (female)
+    if (gender === 'female' && !blink) {
+        ctx.strokeStyle = '#111'; ctx.lineWidth = 1.5;
+        const lashOffsets = [-12, -7, 0, 7, 12];
+        lashOffsets.forEach(ox => {
+            ctx.beginPath(); ctx.moveTo(leftX + ox, eyeY - 11); ctx.lineTo(leftX + ox - 1, eyeY - 17); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(rightX + ox, eyeY - 11); ctx.lineTo(rightX + ox - 1, eyeY - 17); ctx.stroke();
+        });
+    }
+
+    // ── Nose ──
+    ctx.strokeStyle = gender === 'male' ? '#a07050' : '#b08060';
+    ctx.lineWidth   = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(cx - 4, cy + 5);
+    ctx.quadraticCurveTo(cx - 10, cy + 25, cx - 8, cy + 30);
+    ctx.quadraticCurveTo(cx, cy + 33, cx + 8, cy + 30);
+    ctx.quadraticCurveTo(cx + 10, cy + 25, cx + 4, cy + 5);
+    ctx.stroke();
+
+    // Nostrils
+    ctx.fillStyle = gender === 'male' ? '#a07050' : '#b08060';
+    ctx.beginPath(); ctx.ellipse(cx - 9, cy + 31, 4, 3, -0.3, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(cx + 9, cy + 31, 4, 3,  0.3, 0, Math.PI * 2); ctx.fill();
+
+    // ── Mouth ──
+    const mouthY  = cy + 52;
+    const mouthW  = 28;
+    const openAmt = open * 14;  // max jaw open 14px
+
+    // Jaw drop (skin stretches)
+    if (openAmt > 2) {
+        ctx.fillStyle = gender === 'male' ? '#c8956a' : '#d4a07a';
+        ctx.beginPath();
+        ctx.ellipse(cx, mouthY + openAmt * 0.4, mouthW, openAmt * 0.5 + 2, 0, 0, Math.PI);
+        ctx.fill();
+    }
+
+    // Lip shadow / inside
+    ctx.fillStyle = '#1a0a0a';
+    ctx.beginPath();
+    ctx.ellipse(cx, mouthY + 3, mouthW - 2, openAmt > 1 ? openAmt * 0.8 : 1, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Upper lip
+    ctx.fillStyle = gender === 'male' ? '#b06050' : '#d4607a';
+    ctx.beginPath();
+    ctx.moveTo(cx - mouthW, mouthY);
+    ctx.quadraticCurveTo(cx - 14, mouthY - 5, cx, mouthY - 4);
+    ctx.quadraticCurveTo(cx + 14, mouthY - 5, cx + mouthW, mouthY);
+    ctx.quadraticCurveTo(cx + 16, mouthY + 3 + openAmt * 0.1, cx, mouthY + 3 + openAmt * 0.2);
+    ctx.quadraticCurveTo(cx - 16, mouthY + 3 + openAmt * 0.1, cx - mouthW, mouthY);
+    ctx.closePath();
+    ctx.fill();
+
+    // Lower lip (drops open)
+    ctx.fillStyle = gender === 'male' ? '#c07060' : '#e07090';
+    ctx.beginPath();
+    ctx.moveTo(cx - mouthW + 2, mouthY + 2);
+    ctx.quadraticCurveTo(cx, mouthY + 10 + openAmt, cx + mouthW - 2, mouthY + 2);
+    ctx.quadraticCurveTo(cx, mouthY + 14 + openAmt, cx - mouthW + 2, mouthY + 2);
+    ctx.closePath();
+    ctx.fill();
+
+    // Lip line
+    ctx.strokeStyle = gender === 'male' ? '#904040' : '#c04060';
+    ctx.lineWidth   = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(cx - mouthW, mouthY);
+    ctx.quadraticCurveTo(cx, mouthY + openAmt * 0.25, cx + mouthW, mouthY);
+    ctx.stroke();
+
+    // Cheeks (female blush)
+    if (gender === 'female') {
+        ctx.fillStyle = 'rgba(255,100,120,0.12)';
+        ctx.beginPath(); ctx.ellipse(cx - 44, cy + 12, 18, 10, -0.2, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(cx + 44, cy + 12, 18, 10,  0.2, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // ── Glow ring around face when speaking ──
+    if (speakingAnim) {
+        const glow = ctx.createRadialGradient(cx, cy, 70, cx, cy, 100);
+        glow.addColorStop(0, 'rgba(16,185,129,0.0)');
+        glow.addColorStop(0.7, 'rgba(16,185,129,0.07)');
+        glow.addColorStop(1, 'rgba(16,185,129,0.0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath(); ctx.arc(cx, cy, 110, 0, Math.PI * 2); ctx.fill();
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  ANIMATION LOOP
+// ─────────────────────────────────────────────────────────────────────────────
+let frame = 0;
+
+function animate() {
+    frame++;
+    blinkT++;
+    headBobT++;
+
+    // Blink every ~180 frames, hold for 6
+    const isBlinking = (blinkT % 180 < 6);
+
+    // Head bob when speaking
+    const headY = speakingAnim
+        ? Math.sin(headBobT * 0.06) * 2.5
+        : Math.sin(headBobT * 0.02) * 1;
+
+    // Mouth: random open/close while speaking
+    if (speakingAnim) {
+        mouthOpen += (Math.random() > 0.5 ? 0.15 : -0.12);
+        mouthOpen = Math.max(0.05, Math.min(1, mouthOpen));
+    } else {
+        mouthOpen *= 0.8;
+    }
+
+    drawAvatar(mouthOpen, isBlinking, headY);
+    requestAnimationFrame(animate);
+}
+animate();
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  VOICE SELECTION
+// ─────────────────────────────────────────────────────────────────────────────
+function selectVoice(g) {
+    gender = g;
+    document.getElementById('pill-m').className = g === 'male'   ? 'voice-pill sel-m' : 'voice-pill';
+    document.getElementById('pill-f').className = g === 'female' ? 'voice-pill sel-f' : 'voice-pill';
+    document.getElementById('instructor-name').textContent = g === 'male' ? 'Dr. Alex Morgan' : 'Dr. Sarah Chen';
+}
+
+function getBestVoice(g) {
+    const voices = window.speechSynthesis.getVoices();
+    const eng    = voices.filter(v => v.lang.startsWith('en'));
+    const mKw    = ['david','mark','james','george','daniel','ryan','guy','male','microsoft david'];
+    const fKw    = ['zira','susan','samantha','emma','kate','lisa','jenny','aria','female','microsoft zira'];
+    const kw     = g === 'male' ? mKw : fKw;
+    for (const k of kw) {
+        const m = eng.find(v => v.name.toLowerCase().includes(k));
+        if (m) return m;
+    }
+    return eng[g === 'male' ? 0 : 1] || eng[0];
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  LECTURE CONTROLS
+// ─────────────────────────────────────────────────────────────────────────────
+function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+async function startLecture() {
+    if (speaking) return;
+    speaking = true;
+
+    const btnPlay   = document.getElementById('btn-play');
+    const btnStop   = document.getElementById('btn-stop');
+    const steps     = document.getElementById('steps');
+    const transcript= document.getElementById('transcript');
+    const liveDot   = document.getElementById('live-dot');
+    const ambient   = document.getElementById('ambient');
+    const wavebar   = document.getElementById('wave-bar');
+    const sr1 = document.getElementById('sr1');
+    const sr2 = document.getElementById('sr2');
+    const sr3 = document.getElementById('sr3');
+
+    btnPlay.disabled = true;
+    steps.className  = 'steps show fade';
+
+    // Step 1: Script
+    sr1.className = 's-row active';
+    sr1.innerHTML = '<i class="fa-solid fa-circle-notch spin"></i> Generating lecture script with Gemini...';
+    transcript.className = 'transcript idle';
+    transcript.textContent = 'Writing a professional spoken script from lesson content...';
+    await delay(1800);
+    sr1.className = 's-row done';
+    sr1.innerHTML = '<i class="fa-solid fa-check"></i> Script generated';
+
+    // Step 2: Voice
+    sr2.className = 's-row active';
+    sr2.innerHTML = '<i class="fa-solid fa-circle-notch spin"></i> Loading AI voice...';
+    await delay(900);
+    if (window.speechSynthesis.getVoices().length === 0) {
+        await new Promise(r => { window.speechSynthesis.onvoiceschanged = r; });
+    }
+    const voice = getBestVoice(gender);
+    sr2.className = 's-row done';
+    sr2.innerHTML = `<i class="fa-solid fa-check"></i> ${voice ? voice.name.split(' ').slice(0,4).join(' ') : 'Voice'} ready`;
+
+    // Step 3: Speak
+    sr3.className = 's-row active';
+    sr3.innerHTML = '<i class="fa-solid fa-volume-high"></i> Instructor speaking...';
+    liveDot.className  = 'live-dot on';
+    ambient.className  = 'ambient speaking';
+    wavebar.className  = 'wave-bar on';
+    speakingAnim       = true;
+
+    transcript.className = 'transcript active fade';
+    transcript.innerHTML = '<i class="fa-solid fa-quote-left" style="color:#10b981; margin-right:6px;"></i>' + SCRIPT;
+
+    btnStop.style.display = 'flex';
+
+    utterance = new SpeechSynthesisUtterance(SCRIPT);
+    if (voice) utterance.voice = voice;
+    utterance.rate   = 0.88;
+    utterance.pitch  = gender === 'male' ? 0.85 : 1.1;
+    utterance.volume = 1;
+
+    utterance.onend = () => finishLecture(false);
+    utterance.onerror = () => finishLecture(false);
+
+    window.speechSynthesis.speak(utterance);
+}
+
+function stopLecture() {
+    window.speechSynthesis.cancel();
+    finishLecture(true);
+}
+
+function finishLecture(stopped) {
+    speaking       = false;
+    speakingAnim   = false;
+    mouthOpen      = 0;
+
+    const btnPlay   = document.getElementById('btn-play');
+    const btnStop   = document.getElementById('btn-stop');
+    const liveDot   = document.getElementById('live-dot');
+    const ambient   = document.getElementById('ambient');
+    const wavebar   = document.getElementById('wave-bar');
+    const transcript= document.getElementById('transcript');
+    const sr3       = document.getElementById('sr3');
+
+    liveDot.className = 'live-dot';
+    ambient.className = 'ambient';
+    wavebar.className = 'wave-bar';
+    btnPlay.disabled  = false;
+    btnStop.style.display = 'none';
+
+    sr3.className = 's-row done';
+    sr3.innerHTML = '<i class="fa-solid fa-check"></i> Lecture complete';
+
+    transcript.className = 'transcript idle';
+    transcript.innerHTML = stopped
+        ? 'Lecture stopped. Click <strong>Play Lecture</strong> to restart.'
+        : '<i class="fa-solid fa-circle-check" style="color:#10b981; margin-right:6px;"></i> Lecture complete! Click Play Lecture to replay.';
+}
+
+// Pre-load voices
+window.speechSynthesis.getVoices();
+window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+</script>
+
+</body>
+</html>

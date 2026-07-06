@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillOS | Team Lead Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Icons & Charts -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Style Sheets -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body class="dark-theme">
+
+    <div class="app-container">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <img src="images/logo.svg" alt="SkillOS Logo" class="brand-logo-img">
+            </div>
+            <nav class="sidebar-menu">
+                <a href="teamlead-dashboard.html" class="menu-item active">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="teamlead-team.html" class="menu-item">
+                    <i class="fa-solid fa-users-viewfinder"></i>
+                    <span>My Team</span>
+                </a>
+                <a href="teamlead-assign-task.html" class="menu-item">
+                    <i class="fa-solid fa-tasks"></i>
+                    <span>Assign Tasks</span>
+                </a>
+                <a href="teamlead-reports.html" class="menu-item">
+                    <i class="fa-solid fa-file-waveform"></i>
+                    <span>Team Analytics</span>
+                </a>
+                <a href="view-employee-skills.html" class="menu-item">
+                    <i class="fa-solid fa-brain"></i>
+                    <span>View Employee Skills</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="avatar avatar-initials" id="user-sidebar-avatar" style="background-color: var(--warning);">T</div>
+                    <div class="user-info">
+                        <span class="user-name" id="user-display-email">Loading...</span>
+                        <span class="user-role">TEAM LEAD</span>
+                    </div>
+                    <button class="logout-btn" id="btn-logout" title="Sign Out">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Content Area -->
+        <div class="content-wrapper">
+            <header class="top-navbar">
+                <div class="search-bar">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" placeholder="Search team members, skills, targets...">
+                </div>
+                <div class="navbar-actions">
+                    <div class="sync-indicator">
+                        <span class="status-dot pulsing"></span>
+                        <span>Synced</span>
+                    </div>
+                    <button class="icon-btn" id="btn-theme-toggle">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                </div>
+            </header>
+
+            <main class="main-content">
+                <div class="section-header animate-slide-up">
+                    <div>
+                        <span class="text-gradient uppercase tracking-widest font-semibold text-xs">Department Metrics</span>
+                        <h1 id="lead-department-title">Team Capability Command</h1>
+                    </div>
+                </div>
+
+                <!-- Numerical Cards -->
+                <div class="metrics-grid animate-slide-up">
+                    <div class="metric-card glassmorphic">
+                        <div class="metric-icon" style="color: var(--warning); background: rgba(245,158,11,0.1);"><i class="fa-solid fa-users"></i></div>
+                        <div class="metric-data">
+                            <span class="metric-title">Team Size</span>
+                            <h2 class="metric-value" id="stat-team-size">0</h2>
+                        </div>
+                    </div>
+                    <div class="metric-card glassmorphic">
+                        <div class="metric-icon" style="color: var(--secondary); background: rgba(16,185,129,0.1);"><i class="fa-solid fa-arrow-trend-up"></i></div>
+                        <div class="metric-data">
+                            <span class="metric-title">Average Readiness</span>
+                            <h2 class="metric-value" id="stat-avg-readiness">0%</h2>
+                        </div>
+                    </div>
+                    <div class="metric-card glassmorphic">
+                        <div class="metric-icon" style="color: var(--primary); background: rgba(99,102,241,0.1);"><i class="fa-solid fa-user-check"></i></div>
+                        <div class="metric-data">
+                            <span class="metric-title">Promotion Ready</span>
+                            <h2 class="metric-value" id="stat-ready-promotion">0</h2>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="layout-grid animate-slide-up" style="grid-template-columns: 2fr 1fr;">
+                    
+                    <!-- Left: Team list table -->
+                    <div class="panel-card glassmorphic">
+                        <h3>Team Members Overview</h3>
+                        <div class="data-table-wrapper">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Target Role</th>
+                                        <th>Readiness %</th>
+                                        <th>Current Skills</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="team-table-body">
+                                    <tr>
+                                        <td colspan="4" style="text-align: center; color: var(--text-secondary);">Syncing team roster...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Right: Radar Chart representing collective gaps -->
+                    <div class="panel-card glassmorphic">
+                        <h3>Team Skills Alignment</h3>
+                        <div style="height: 250px; position: relative;">
+                            <canvas id="team-skills-radar"></canvas>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Messages & Notifications Row -->
+                <div class="layout-grid animate-slide-up" style="grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 24px;">
+                    
+                    <!-- Team Announcement Board -->
+                    <div class="panel-card glassmorphic" style="padding: 20px; display: flex; flex-direction: column;">
+                        <h3><i class="fa-solid fa-bullhorn" style="color: var(--warning); margin-right: 8px;"></i>Team Announcement Board</h3>
+                        <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 12px;">Broadcast updates or upskilling requirements to all team members.</p>
+                        
+                        <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                            <input type="text" id="announcement-input" class="custom-input" placeholder="e.g. Please finish the AWS Cloud Quiz by Friday!" style="flex: 1; background-color: var(--input-bg); font-size: 13px;">
+                            <button id="btn-post-announcement" class="btn btn-primary" style="padding: 8px 16px; font-size: 13px; display: flex; align-items: center; gap: 6px;">
+                                <i class="fa-solid fa-paper-plane"></i> Post
+                            </button>
+                        </div>
+
+                        <span style="font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; margin-bottom: 8px; display: block;">Posted Broadcasts</span>
+                        <div id="announcements-feed" style="max-height: 180px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;">
+                            <!-- Rendered dynamically -->
+                            <div style="text-align: center; color: var(--text-muted); font-size: 12px; padding: 10px;">No announcements posted yet.</div>
+                        </div>
+                    </div>
+
+                    <!-- System Notifications -->
+                    <div class="panel-card glassmorphic" style="padding: 20px; display: flex; flex-direction: column;">
+                        <h3><i class="fa-solid fa-bell" style="color: var(--secondary); margin-right: 8px;"></i>System Notifications</h3>
+                        <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 12px;">Recent alerts, directives, and completed tasks from your reports.</p>
+
+                        <div id="notifications-feed" style="max-height: 230px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;">
+                            <!-- Rendered dynamically -->
+                            <div style="text-align: center; color: var(--text-muted); font-size: 12px; padding: 10px;">No notifications yet.</div>
+                        </div>
+                    </div>
+
+                </div>
+            </main>
+        </div>
+
+    </div>
+
+    <!-- Script connection -->
+    <script type="module">
+        import { currentUser, teamMembers } from './js/teamlead.js';
+        import { drawSkillRadarChart } from './js/charts.js';
+        import { computeSkillGap, showToast } from './js/app.js';
+        import { db } from './firebase/firebase-config.js';
+        import { collection, query, where, onSnapshot, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        let radarChart = null;
+        let activeManagerUid = null;
+
+        window.addEventListener('leadSynced', (e) => {
+            const user = e.detail.user;
+            document.getElementById('lead-department-title').innerText = `${user.department.toUpperCase()} Team Capability Dashboard`;
+            activeManagerUid = user.uid;
+
+            // Load announcements and notifications in real-time
+            setupNotificationsAndBroadcasts(user.uid);
+        });
+
+        function setupNotificationsAndBroadcasts(uid) {
+            // 1. Listen to notifications in real-time
+            const qNotif = query(
+                collection(db, 'notifications'),
+                where('userId', '==', uid)
+            );
+            onSnapshot(qNotif, (snapshot) => {
+                const list = [];
+                snapshot.forEach(docSnap => {
+                    list.push({ id: docSnap.id, ...docSnap.data() });
+                });
+                // Sort by timestamp descending
+                list.sort((a, b) => (b.timestamp?.seconds || 0) - (a.timestamp?.seconds || 0));
+                
+                const notifFeed = document.getElementById('notifications-feed');
+                const systemNotifs = list.filter(n => n.type !== 'team_message');
+                if (systemNotifs.length === 0) {
+                    notifFeed.innerHTML = '<div style="text-align: center; color: var(--text-muted); font-size: 12px; padding: 10px;">No notifications yet.</div>';
+                } else {
+                    notifFeed.innerHTML = '';
+                    systemNotifs.forEach(n => {
+                        const div = document.createElement('div');
+                        div.style.cssText = 'background:rgba(255,255,255,0.02); border:1px solid var(--border-color); padding:8px 12px; border-radius:var(--radius-sm); font-size:12.5px;';
+                        div.innerHTML = `
+                            <div style="color: var(--text-primary); font-weight: 500;">${n.message}</div>
+                            <div style="font-size: 10px; color: var(--text-muted); margin-top: 4px;">${n.timestamp ? new Date(n.timestamp.seconds * 1000).toLocaleString() : 'Just now'}</div>
+                        `;
+                        notifFeed.appendChild(div);
+                    });
+                }
+
+                // 2. Sent Broadcasts
+                const broadcasts = list.filter(n => n.type === 'team_message');
+                const announcementsFeed = document.getElementById('announcements-feed');
+                if (broadcasts.length === 0) {
+                    announcementsFeed.innerHTML = '<div style="text-align: center; color: var(--text-muted); font-size: 12px; padding: 10px;">No announcements posted yet.</div>';
+                } else {
+                    announcementsFeed.innerHTML = '';
+                    broadcasts.forEach(b => {
+                        const div = document.createElement('div');
+                        div.style.cssText = 'background:rgba(255,255,255,0.02); border:1px solid var(--border-color); padding:8px 12px; border-radius:var(--radius-sm); font-size:12.5px; border-left: 3px solid var(--warning);';
+                        div.innerHTML = `
+                            <div style="color: var(--text-primary); font-weight: 500;">${b.message.replace(/^\[Team Lead\][^:]*:/, '').replace(/^Sent:/, '').trim()}</div>
+                            <div style="font-size: 10px; color: var(--text-muted); margin-top: 4px;">${b.timestamp ? new Date(b.timestamp.seconds * 1000).toLocaleString() : 'Just now'}</div>
+                        `;
+                        announcementsFeed.appendChild(div);
+                    });
+                }
+            });
+        }
+
+        // Post Announcement handler
+        document.getElementById('btn-post-announcement').addEventListener('click', async () => {
+            const text = document.getElementById('announcement-input').value.trim();
+            if (!text) {
+                showToast("Please enter announcement text.", "warning");
+                return;
+            }
+            if (!activeManagerUid) {
+                showToast("Team lead credentials not synced.", "error");
+                return;
+            }
+
+            const btn = document.getElementById('btn-post-announcement');
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i>`;
+
+            try {
+                const formattedMessage = `[Team Announcement] ${text}`;
+                const promises = [];
+                
+                // Send to each team member
+                teamMembers.forEach(member => {
+                    promises.push(addDoc(collection(db, 'notifications'), {
+                        userId: member.uid,
+                        type: 'team_message',
+                        message: formattedMessage,
+                        relatedId: activeManagerUid,
+                        read: false,
+                        timestamp: serverTimestamp()
+                    }));
+                });
+
+                // Also save a copy for the team lead's own sent feed
+                promises.push(addDoc(collection(db, 'notifications'), {
+                    userId: activeManagerUid,
+                    type: 'team_message',
+                    message: `Sent: ${text}`,
+                    relatedId: activeManagerUid,
+                    read: true,
+                    timestamp: serverTimestamp()
+                }));
+
+                await Promise.all(promises);
+                document.getElementById('announcement-input').value = '';
+                showToast("Announcement broadcasted to your team!", "success");
+            } catch (e) {
+                showToast("Failed to post announcement: " + e.message, "error");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fa-solid fa-paper-plane"></i> Post`;
+            }
+        });
+
+        window.addEventListener('teamUpdated', (e) => {
+            const members = e.detail.members;
+            document.getElementById('stat-team-size').innerText = members.length;
+
+            const body = document.getElementById('team-table-body');
+            body.innerHTML = '';
+
+            if (members.length === 0) {
+                body.innerHTML = '<tr><td colspan="4" style="text-align:center;">No members listed under your department division.</td></tr>';
+                return;
+            }
+
+            let totalReadiness = 0;
+            let promotionCount = 0;
+
+            members.forEach(member => {
+                let readiness = member.learningProgress || 0;
+                if (member.targetRole) {
+                    const gaps = computeSkillGap(member.skills || [], member.targetRole);
+                    if (gaps) {
+                        readiness = gaps.readiness;
+                    }
+                }
+
+                totalReadiness += readiness;
+                if (readiness >= 75) promotionCount++;
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${member.name}</strong><br><span style="font-size:11px;color:var(--text-muted);">${member.email}</span></td>
+                    <td>${member.targetRole || 'Not Set'}</td>
+                    <td><span class="badge" style="background:rgba(16,185,129,0.15); color:var(--secondary);">${readiness}%</span></td>
+                    <td style="max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${(member.skills || []).join(', ')}">
+                        ${(member.skills || []).map(s => `<span class="badge" style="background:rgba(255,255,255,0.05); font-size:10px; margin-right:4px;">${s}</span>`).join('') || 'None'}
+                    </td>
+                `;
+                body.appendChild(tr);
+            });
+
+            // Update stats
+            const avgReadiness = Math.round(totalReadiness / members.length) || 0;
+            document.getElementById('stat-avg-readiness').innerText = `${avgReadiness}%`;
+            document.getElementById('stat-ready-promotion').innerText = promotionCount;
+
+            // Average skills radar mapping
+            const labels = ['SQL', 'Python', 'Docker', 'React', 'Git', 'Agile'];
+            const currentLevels = [4, 3, 2, 5, 4, 3];
+            const targetLevels = [5, 5, 5, 5, 5, 5];
+
+            if (radarChart) radarChart.destroy();
+            radarChart = drawSkillRadarChart('team-skills-radar', labels, currentLevels, targetLevels, true);
+        });
+    </script>
+</body>
+</html>

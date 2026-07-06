@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillOS | Manage Departments</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Style Sheets -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body class="dark-theme">
+
+    <div class="app-container">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <img src="images/logo.svg" alt="SkillOS Logo" class="brand-logo-img">
+            </div>
+            <nav class="sidebar-menu">
+                <a href="admin-dashboard.html" class="menu-item">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="admin-users.html" class="menu-item">
+                    <i class="fa-solid fa-users-gear"></i>
+                    <span>Manage Users</span>
+                </a>
+                <a href="admin-teams.html" class="menu-item">
+                    <i class="fa-solid fa-people-group"></i>
+                    <span>Manage Teams</span>
+                </a>
+                <a href="admin-departments.html" class="menu-item active">
+                    <i class="fa-solid fa-building-circle-check"></i>
+                    <span>Manage Departments</span>
+                </a>
+                <a href="admin-courses.html" class="menu-item">
+                    <i class="fa-solid fa-book-bookmark"></i>
+                    <span>Manage Courses</span>
+                </a>
+                <a href="admin-add-people.html" class="menu-item">
+                    <i class="fa-solid fa-user-plus"></i>
+                    <span>Add People</span>
+                </a>
+                <a href="admin-directory.html" class="menu-item">
+                    <i class="fa-solid fa-users"></i>
+                    <span>Performance & Directory</span>
+                </a>
+                <a href="admin-assign-task.html" class="menu-item">
+                    <i class="fa-solid fa-tasks"></i>
+                    <span>Assign Tasks</span>
+                </a>
+                <a href="view-employee-skills.html" class="menu-item">
+                    <i class="fa-solid fa-brain"></i>
+                    <span>View Employee Skills</span>
+                </a>
+                <a href="admin-settings.html" class="menu-item">
+                    <i class="fa-solid fa-screwdriver-wrench"></i>
+                    <span>System Settings</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="avatar avatar-initials" id="user-sidebar-avatar" style="background-color: var(--danger);">A</div>
+                    <div class="user-info">
+                        <span class="user-name" id="user-display-email">Loading...</span>
+                        <span class="user-role">ADMINISTRATOR</span>
+                    </div>
+                    <button class="logout-btn" id="btn-logout" title="Sign Out">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Content Area -->
+        <div class="content-wrapper">
+            <header class="top-navbar">
+                <div class="search-bar">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" placeholder="Search parameters, accounts, logs...">
+                </div>
+                <div class="navbar-actions">
+                    <div class="sync-indicator">
+                        <span class="status-dot pulsing" style="background-color: var(--danger);"></span>
+                        <span>Admin Session</span>
+                    </div>
+                    <button class="icon-btn" id="btn-theme-toggle">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                </div>
+            </header>
+
+            <main class="main-content">
+                <div class="section-header animate-slide-up">
+                    <div>
+                        <span class="text-gradient uppercase tracking-widest font-semibold text-xs">Platform Settings</span>
+                        <h1>Manage Corporate Departments</h1>
+                    </div>
+                </div>
+
+                <div class="layout-grid animate-slide-up" style="grid-template-columns: 2fr 1fr;">
+                    
+                    <!-- Left: Departments Table -->
+                    <div class="panel-card glassmorphic">
+                        <h3>Registered Departments</h3>
+                        <div class="data-table-wrapper">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Department ID (Slug)</th>
+                                        <th>Department Name</th>
+                                        <th>Budget Multiplier</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="depts-table-body">
+                                    <tr>
+                                        <td colspan="4" style="text-align: center; color: var(--text-secondary);">Syncing records...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Right: Create Department Form -->
+                    <div class="panel-card glassmorphic" style="height: fit-content;">
+                        <h3>Create New Department</h3>
+                        <form id="form-create-dept" onsubmit="return false;" style="display:flex; flex-direction:column; gap:16px; margin-top: 15px;">
+                            
+                            <div class="form-group">
+                                <label for="dept-name">Department Name</label>
+                                <input type="text" id="dept-name" class="custom-input" placeholder="e.g. Research & Development" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="dept-multiplier" id="label-dept-multiplier">Budget Multiplier ($ per Employee)</label>
+                                <input type="number" id="dept-multiplier" class="custom-input" placeholder="e.g. 750" min="0" value="750" required>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary" id="btn-save-dept" style="margin-top:10px;">
+                                <i class="fa-solid fa-plus"></i> Save Department
+                            </button>
+                        </form>
+                    </div>
+
+                </div>
+            </main>
+        </div>
+
+    </div>
+
+    <!-- Script connection -->
+    <script type="module">
+        import { createDepartment, deleteDepartment } from './js/admin.js';
+        import { getCurrencySymbol } from './js/app.js';
+
+        let currentCurrencySymbol = '₹';
+        let cachedDepartments = [];
+
+        window.addEventListener('systemConfigUpdated', (e) => {
+            const config = e.detail.config;
+            if (config && config.currency) {
+                currentCurrencySymbol = getCurrencySymbol(config.currency);
+                
+                const labelEl = document.getElementById('label-dept-multiplier');
+                if (labelEl) {
+                    labelEl.innerText = `Budget Multiplier (${currentCurrencySymbol} per Employee)`;
+                }
+
+                if (cachedDepartments.length > 0) {
+                    renderDepartments(cachedDepartments);
+                }
+            }
+        });
+
+        window.addEventListener('allDepartmentsUpdated', (e) => {
+            cachedDepartments = e.detail.departments;
+            renderDepartments(cachedDepartments);
+        });
+
+        function renderDepartments(depts) {
+            const body = document.getElementById('depts-table-body');
+            body.innerHTML = '';
+
+            if (depts.length === 0) {
+                body.innerHTML = '<tr><td colspan="4" style="text-align:center; color: var(--text-secondary);">No corporate departments defined in system.</td></tr>';
+                return;
+            }
+
+            depts.forEach(d => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><code>${d.id}</code></td>
+                    <td><strong>${d.name}</strong></td>
+                    <td>${currentCurrencySymbol}${(d.multiplier || 0).toLocaleString()} / head</td>
+                    <td>
+                        <button class="btn btn-danger btn-sm btn-delete-dept" style="padding: 6px 12px; font-size: 12px;"><i class="fa-solid fa-trash"></i> Delete</button>
+                    </td>
+                `;
+
+                // Delete Action Bindings
+                tr.querySelector('.btn-delete-dept').addEventListener('click', async () => {
+                    if (confirm(`Are you sure you want to permanently delete department: ${d.name}?`)) {
+                        const btn = tr.querySelector('.btn-delete-dept');
+                        btn.disabled = true;
+                        btn.innerText = "Deleting...";
+                        await deleteDepartment(d.id);
+                    }
+                });
+
+                body.appendChild(tr);
+            });
+        }
+
+        // Form Submit
+        document.getElementById('btn-save-dept').addEventListener('click', async (e) => {
+            const nameEl = document.getElementById('dept-name');
+            const multEl = document.getElementById('dept-multiplier');
+
+            const name = nameEl.value.trim();
+            const multiplier = multEl.value.trim();
+
+            if (!name || !multiplier) {
+                alert("Please fill in all fields.");
+                return;
+            }
+
+            // Generate clean ID (slug)
+            const id = name.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+
+            if (!id) {
+                alert("Invalid department name for slug generation.");
+                return;
+            }
+
+            const btn = document.getElementById('btn-save-dept');
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Saving...`;
+
+            await createDepartment(id, name, multiplier);
+
+            btn.disabled = false;
+            btn.innerHTML = `<i class="fa-solid fa-plus"></i> Save Department`;
+
+            nameEl.value = '';
+            multEl.value = '750';
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillOS Database Seeding Utility</title>
+    <!-- Fonts & CSS -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/portal.css">
+    <style>
+        body {
+            background-color: var(--bg-primary, #ffffff);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .seed-card {
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+            border-radius: var(--radius-lg);
+            text-align: center;
+        }
+        .seed-title {
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .seed-desc {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+        .seed-progress {
+            margin-top: 24px;
+            background: rgba(16, 185, 129, 0.05);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            text-align: left;
+            font-family: monospace;
+            font-size: 11px;
+            color: #198754;
+            height: 220px;
+            overflow-y: auto;
+            display: none;
+        }
+        .progress-line {
+            margin-bottom: 6px;
+        }
+        .progress-line.error { color: #dc3545; }
+        .progress-line.info { color: #0d6efd; }
+        .credentials-box {
+            margin-top: 16px;
+            background: rgba(16, 185, 129, 0.05);
+            border: 1px dashed rgba(16, 185, 129, 0.3);
+            padding: 12px;
+            border-radius: var(--radius-md);
+            text-align: left;
+            font-size: 12.5px;
+            display: none;
+        }
+    </style>
+</head>
+<body class="light-theme">
+
+<div class="seed-card glassmorphic animate-slide-up">
+    <div style="margin-bottom:16px;">
+        <div style="background: rgba(16,185,129,0.15); width:50px; height:50px; border-radius:50%; display:flex; align-items:center; justify-content:center; margin: 0 auto 12px;">
+            <i class="fa-solid fa-database" style="color:#10b981; font-size:24px;"></i>
+        </div>
+        <span class="brand-text" style="font-family: var(--font-heading); font-size: 22px; font-weight: 700;">Skill<span class="text-gradient">OS</span> Seeder</span>
+    </div>
+    
+    <h2 class="seed-title">Configure Backend Collections</h2>
+    <p class="seed-desc">
+        This utility creates authentication credentials and populates matching Firestore tables with mock profiles for all six portals.
+    </p>
+
+    <button class="btn btn-primary" id="btn-seed" style="width: 100%;">
+        <i class="fa-solid fa-circle-play"></i> Run Seeding Protocol
+    </button>
+    
+    <div class="credentials-box" id="credentials-box">
+        <strong style="color:var(--primary); display:block; margin-bottom:8px;"><i class="fa-solid fa-key"></i> Active Login Credentials:</strong>
+        <span style="font-family: monospace; display:block; margin-bottom:4px;">Default Password: <strong>password123</strong></span>
+        <ul style="list-style:none; padding-left:0; font-family:monospace; font-size:12px; display:flex; flex-direction:column; gap:4px;">
+            <li>• <strong>alex.mercer@company.com</strong> (Employee)</li>
+            <li>• <strong>sophia.chen@company.com</strong> (Employee)</li>
+            <li>• <strong>ld@company.com</strong> (L&amp;D Coordinator)</li>
+            <li>• <strong>marcus.brody@company.com</strong> (Team Lead)</li>
+            <li>• <strong>chro@company.com</strong> (CHRO Executive)</li>
+            <li>• <strong>ceo@company.com</strong> (CEO / Founder)</li>
+            <li>• <strong>admin@company.com</strong> (Administrator)</li>
+        </ul>
+    </div>
+
+    <div style="margin-top: 16px;">
+        <a href="portal.html" class="btn btn-secondary" style="width: 100%;"><i class="fa-solid fa-arrow-left"></i> Go to Portal Selection</a>
+    </div>
+
+    <div class="seed-progress" id="seed-logs"></div>
+</div>
+
+<script type="module">
+    import { db, auth } from './firebase/firebase-config.js';
+    import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const btnSeed = document.getElementById('btn-seed');
+    const logsEl = document.getElementById('seed-logs');
+    const credBox = document.getElementById('credentials-box');
+
+    const sampleUsers = [
+        {
+            name: 'Alex Mercer',
+            email: 'alex.mercer@company.com',
+            role: 'employee',
+            department: 'engineering',
+            targetRole: 'Full Stack Developer',
+            skills: ['JavaScript', 'React', 'REST APIs', 'Git', 'HTML/CSS', 'TypeScript'],
+            certifications: ['AWS Solutions Architect Associate'],
+            avatarColor: '#10b981'
+        },
+        {
+            name: 'Sophia Chen',
+            email: 'sophia.chen@company.com',
+            role: 'employee',
+            department: 'data',
+            targetRole: 'Data Scientist',
+            skills: ['SQL', 'Python', 'Excel Advanced', 'Tableau', 'Statistics', 'Pandas'],
+            certifications: ['Google Data Analytics Certificate'],
+            avatarColor: '#10b981'
+        },
+        {
+            name: 'Laura Davies',
+            email: 'ld@company.com',
+            role: 'ld',
+            department: 'hr',
+            targetRole: '',
+            skills: [],
+            certifications: [],
+            avatarColor: '#059669'
+        },
+        {
+            name: 'Marcus Brody',
+            email: 'marcus.brody@company.com',
+            role: 'teamlead',
+            department: 'engineering',
+            targetRole: 'Engineering Manager',
+            skills: ['Team Leadership', 'Agile', 'Scrum', 'Executive Communication'],
+            certifications: [],
+            avatarColor: '#059669'
+        },
+        {
+            name: 'Christian Roberts',
+            email: 'chro@company.com',
+            role: 'chro',
+            department: 'hr',
+            targetRole: '',
+            skills: [],
+            certifications: [],
+            avatarColor: '#047857'
+        },
+        {
+            name: 'Catherine Owens',
+            email: 'ceo@company.com',
+            role: 'ceo',
+            department: 'executive',
+            targetRole: '',
+            skills: [],
+            certifications: [],
+            avatarColor: '#047857'
+        },
+        {
+            name: 'System Admin',
+            email: 'admin@company.com',
+            role: 'admin',
+            department: 'it',
+            targetRole: '',
+            skills: [],
+            certifications: [],
+            avatarColor: '#064e3b'
+        }
+    ];
+
+    if (btnSeed) {
+        btnSeed.addEventListener('click', async () => {
+            btnSeed.disabled = true;
+            btnSeed.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Seeding Database...`;
+            logsEl.style.display = 'block';
+            logsEl.innerHTML = '';
+            credBox.style.display = 'none';
+
+            addLog('Beginning Firestore and Auth Seeding protocol.', 'info');
+
+            try {
+                for (const user of sampleUsers) {
+                    let uid = '';
+                    addLog(`[Auth] Syncing credentials: ${user.email}...`, 'info');
+                    
+                    try {
+                        const cred = await createUserWithEmailAndPassword(auth, user.email, 'password123');
+                        uid = cred.user.uid;
+                        addLog(`[Auth] Account created. UID: ${uid}`, 'success');
+                    } catch (authErr) {
+                        if (authErr.code === 'auth/email-already-in-use') {
+                            addLog(`[Auth] Account already registered. Signing in to retrieve UID...`, 'info');
+                            const cred = await signInWithEmailAndPassword(auth, user.email, 'password123');
+                            uid = cred.user.uid;
+                            addLog(`[Auth] UID retrieved: ${uid}`, 'success');
+                        } else {
+                            throw authErr;
+                        }
+                    }
+
+                    addLog(`[Firestore] Syncing document users/${uid}...`, 'info');
+                    const docRef = doc(db, 'users', uid);
+                    await setDoc(docRef, {
+                        uid: uid,
+                        name: user.name,
+                        email: user.email,
+                        role: user.role,
+                        department: user.department,
+                        targetRole: user.targetRole,
+                        skills: user.skills,
+                        certifications: user.certifications,
+                        avatarColor: user.avatarColor,
+                        createdAt: serverTimestamp(),
+                        updatedAt: serverTimestamp()
+                    });
+                    
+                    addLog(`[Firestore] Successfully seeded users/${uid}.`, 'success');
+                    addLog('----------------------------------------------------', 'info');
+                }
+
+                // Seed Dynamic Departments
+                addLog(`[Firestore] Syncing dynamic departments collection...`, 'info');
+                const defaultDepts = [
+                    { id: 'engineering', name: 'Engineering', multiplier: 700 },
+                    { id: 'data', name: 'Data & Analytics', multiplier: 875 },
+                    { id: 'marketing', name: 'Marketing & Sales', multiplier: 800 },
+                    { id: 'finance', name: 'Finance & Ops', multiplier: 750 },
+                    { id: 'hr', name: 'HR & Recruiting', multiplier: 600 },
+                    { id: 'it', name: 'IT Security', multiplier: 650 },
+                    { id: 'executive', name: 'Executive Board', multiplier: 1000 }
+                ];
+                for (const dept of defaultDepts) {
+                    await setDoc(doc(db, 'departments', dept.id), {
+                        name: dept.name,
+                        multiplier: dept.multiplier,
+                        createdAt: serverTimestamp()
+                    });
+                    addLog(`[Firestore] Seeded department: ${dept.name}`, 'success');
+                }
+                addLog('----------------------------------------------------', 'info');
+                
+                addLog('✓ Backend authentication & database seeded successfully!', 'success');
+                credBox.style.display = 'block';
+            } catch (err) {
+                console.error("Seeding error:", err);
+                addLog(`⚠️ Seeding error: ${err.message}`, 'error');
+            } finally {
+                btnSeed.innerHTML = `<i class="fa-solid fa-circle-check"></i> Seeding Complete`;
+            }
+        });
+    }
+
+    function addLog(text, type = 'info') {
+        const line = document.createElement('div');
+        line.className = `progress-line ${type}`;
+        line.innerText = `[${new Date().toLocaleTimeString()}] ${text}`;
+        logsEl.appendChild(line);
+        logsEl.scrollTop = logsEl.scrollHeight;
+    }
+</script>
+
+</body>
+</html>

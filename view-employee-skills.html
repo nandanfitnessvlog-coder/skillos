@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillOS | View Employee Skills</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Style Sheets -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <style>
+        .employee-row-btn {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-color);
+            padding: 12px 14px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            text-align: left;
+            transition: all var(--transition-fast);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .employee-row-btn:hover, .employee-row-btn.active {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.05);
+        }
+        .skills-chip-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .skill-chip {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--secondary);
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .submission-card {
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+        .override-grade-box {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-color);
+            padding: 16px;
+            border-radius: var(--radius-sm);
+            margin-top: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+    </style>
+</head>
+<body class="dark-theme">
+
+    <div class="app-container">
+        
+        <!-- Sidebar Navigation (Populated Dynamically) -->
+        <aside class="sidebar" id="dynamic-sidebar">
+            <div style="padding: 30px; text-align: center; color: var(--text-muted);">
+                <i class="fa-solid fa-spinner fa-spin" style="font-size: 24px; display: block; margin-bottom: 8px; color: var(--primary);"></i>
+                Loading credentials...
+            </div>
+        </aside>
+
+        <!-- Content Area -->
+        <div class="content-wrapper">
+            <header class="top-navbar">
+                <div class="sync-indicator" style="margin-left: 0;">
+                    <span class="status-dot pulsing" style="background-color: var(--primary);"></span>
+                    <span style="font-weight: 500;">Upskilling Diagnostic Hub</span>
+                </div>
+                <div class="navbar-actions">
+                    <button class="icon-btn" id="btn-theme-toggle">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                </div>
+            </header>
+
+            <main class="main-content">
+                <div class="section-header animate-slide-up" style="margin-bottom: 24px;">
+                    <div>
+                        <span class="text-gradient uppercase tracking-widest font-semibold text-xs">Workforce Diagnostics</span>
+                        <h1>Personnel Performance &amp; Skills</h1>
+                    </div>
+                </div>
+
+                <div class="performance-grid" style="display: grid; grid-template-columns: 320px 1fr; gap: 24px; align-items: start;">
+                    
+                    <!-- Left: Employee Search & List -->
+                    <div class="panel-card glassmorphic animate-slide-up" style="padding: 20px; display: flex; flex-direction: column; gap: 15px; max-height: 80vh; overflow-y: auto;">
+                        <h3 style="margin: 0; font-size: 15px;"><i class="fa-solid fa-users" style="color: var(--primary); margin-right: 8px;"></i>Organization Directory</h3>
+                        <input type="text" id="employee-search" class="custom-input" placeholder="Search name or department..." style="width: 100%; background: var(--bg-primary);">
+                        <div id="employee-list-container" style="display: flex; flex-direction: column; gap: 10px;">
+                            <div style="text-align: center; padding: 20px; color: var(--text-muted);">
+                                <i class="fa-solid fa-spinner fa-spin" style="display: block; margin-bottom: 8px; color: var(--primary);"></i>
+                                Loading employees...
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Detailed Performance & Skills Workspace -->
+                    <div id="employee-detail-panel" class="panel-card glassmorphic animate-slide-up" style="padding: 30px; min-height: 450px;">
+                        <div style="display: flex; flex-direction: column; justify-content: center; align-items: center; height: 350px; color: var(--text-muted);">
+                            <i class="fa-solid fa-user-circle" style="font-size: 64px; color: var(--text-muted); margin-bottom: 16px;"></i>
+                            <div style="font-size: 14px;">Select an employee from the left panel to inspect skills and assignment performance.</div>
+                        </div>
+                    </div>
+
+                </div>
+            </main>
+        </div>
+
+    </div>
+
+    <!-- Firebase Script Bootstrapping -->
+    <script type="module">
+        import { initTheme, toggleTheme, showToast, computeSkillGap } from './js/app.js';
+        import { logoutSession } from './js/auth.js';
+        import { reviewSubmission } from './js/assignments.js';
+        import { db, auth } from './firebase/firebase-config.js';
+        import { collection, onSnapshot, getDocs, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+        // Theme Toggle Hooking
+        const themeBtn = document.getElementById('btn-theme-toggle');
+        if (themeBtn) {
+            themeBtn.addEventListener('click', () => toggleTheme(themeBtn));
+        }
+
+        let currentUid = null;
+        let currentUserRole = null;
+        let globalEmployeesList = [];
+        let globalSubmissionsList = [];
+        let globalAssignmentsMap = new Map();
+        let searchQuery = "";
+        let selectedEmployeeUid = null;
+
+        // Session handling & sidebar resolving
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                currentUid = user.uid;
+                const userDoc = await getDoc(doc(db, 'users', user.uid));
+                if (userDoc.exists()) {
+                    const data = userDoc.data();
+                    currentUserRole = data.role;
+                    renderSidebar(data.role, data.email);
+                } else {
+                    // Fallback configuration if auth collection mismatch
+                    currentUserRole = 'admin';
+                    renderSidebar('admin', user.email);
+                }
+            } else {
+                location.href = 'portal.html';
+            }
+        });
+
+        // Load employees
+        onSnapshot(collection(db, 'users'), (snapshot) => {
+            globalEmployeesList = [];
+            snapshot.forEach(docSnap => {
+                const data = docSnap.data();
+                if (data.role === 'employee') {
+                    globalEmployeesList.push({ uid: docSnap.id, ...data });
+                }
+            });
+            renderEmployeesList();
+            if (selectedEmployeeUid) {
+                loadEmployeePerformanceDetails(selectedEmployeeUid);
+            }
+        });
+
+        // Pre-fetch all assignments for quick matching in sub-views
+        onSnapshot(collection(db, 'assignments'), (snapshot) => {
+            globalAssignmentsMap.clear();
+            snapshot.forEach(docSnap => {
+                globalAssignmentsMap.set(docSnap.id, { id: docSnap.id, ...docSnap.data() });
+            });
+            if (selectedEmployeeUid) {
+                loadEmployeePerformanceDetails(selectedEmployeeUid);
+            }
+        });
+
+        // Realtime submissions watcher
+        onSnapshot(collection(db, 'assignmentSubmissions'), (snapshot) => {
+            globalSubmissionsList = [];
+            snapshot.forEach(docSnap => {
+                globalSubmissionsList.push({ id: docSnap.id, ...docSnap.data() });
+            });
+            if (selectedEmployeeUid) {
+                loadEmployeePerformanceDetails(selectedEmployeeUid);
+            }
+        });
+
+        // Render sidebar builder
+        function renderSidebar(role, email) {
+            const sidebar = document.getElementById('dynamic-sidebar');
+            if (!sidebar) return;
+
+            let brandLogo = 'images/logo.svg';
+            let menuHtml = '';
+            let footerAvatarBg = '#3b82f6';
+            let roleText = 'EMPLOYEE';
+
+            if (role === 'admin') {
+                footerAvatarBg = 'var(--danger)';
+                roleText = 'ADMINISTRATOR';
+                menuHtml = `
+                    <a href="admin-dashboard.html" class="menu-item">
+                        <i class="fa-solid fa-chart-pie"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="admin-users.html" class="menu-item">
+                        <i class="fa-solid fa-users-gear"></i>
+                        <span>Manage Users</span>
+                    </a>
+                    <a href="admin-teams.html" class="menu-item">
+                        <i class="fa-solid fa-people-group"></i>
+                        <span>Manage Teams</span>
+                    </a>
+                    <a href="admin-departments.html" class="menu-item">
+                        <i class="fa-solid fa-building-circle-check"></i>
+                        <span>Manage Departments</span>
+                    </a>
+                    <a href="admin-courses.html" class="menu-item">
+                        <i class="fa-solid fa-book-bookmark"></i>
+                        <span>Manage Courses</span>
+                    </a>
+                    <a href="admin-add-people.html" class="menu-item">
+                        <i class="fa-solid fa-user-plus"></i>
+                        <span>Add People</span>
+                    </a>
+                    <a href="admin-directory.html" class="menu-item">
+                        <i class="fa-solid fa-users"></i>
+                        <span>Performance & Directory</span>
+                    </a>
+                    <a href="admin-assign-task.html" class="menu-item">
+                        <i class="fa-solid fa-tasks"></i>
+                        <span>Assign Tasks</span>
+                    </a>
+                    <a href="view-employee-skills.html" class="menu-item active">
+                        <i class="fa-solid fa-brain"></i>
+                        <span>View Employee Skills</span>
+                    </a>
+                    <a href="admin-settings.html" class="menu-item">
+                        <i class="fa-solid fa-screwdriver-wrench"></i>
+                        <span>System Settings</span>
+                    </a>
+                `;
+            } else if (role === 'ceo') {
+                footerAvatarBg = '#3b82f6';
+                roleText = 'CEO / FOUNDER';
+                menuHtml = `
+                    <a href="ceo-dashboard.html" class="menu-item">
+                        <i class="fa-solid fa-chart-pie"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="ceo-reports.html" class="menu-item">
+                        <i class="fa-solid fa-file-invoice"></i>
+                        <span>Executive Insights</span>
+                    </a>
+                    <a href="ceo-add-people.html" class="menu-item">
+                        <i class="fa-solid fa-user-plus"></i>
+                        <span>Add People</span>
+                    </a>
+                    <a href="ceo-directory.html" class="menu-item">
+                        <i class="fa-solid fa-users"></i>
+                        <span>Performance & Directory</span>
+                    </a>
+                    <a href="ceo-assign-task.html" class="menu-item">
+                        <i class="fa-solid fa-tasks"></i>
+                        <span>Assign Tasks</span>
+                    </a>
+                    <a href="view-employee-skills.html" class="menu-item active">
+                        <i class="fa-solid fa-brain"></i>
+                        <span>View Employee Skills</span>
+                    </a>
+                `;
+            } else if (role === 'chro') {
+                footerAvatarBg = 'var(--secondary)';
+                roleText = 'CHRO';
+                menuHtml = `
+                    <a href="chro-dashboard.html" class="menu-item">
+                        <i class="fa-solid fa-gauge-high"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="chro-analytics.html" class="menu-item">
+                        <i class="fa-solid fa-chart-line"></i>
+                        <span>Talent Analytics</span>
+                    </a>
+                    <a href="chro-add-people.html" class="menu-item">
+                        <i class="fa-solid fa-user-plus"></i>
+                        <span>Add People</span>
+                    </a>
+                    <a href="chro-directory.html" class="menu-item">
+                        <i class="fa-solid fa-users"></i>
+                        <span>Performance & Directory</span>
+                    </a>
+                    <a href="chro-assign-task.html" class="menu-item">
+                        <i class="fa-solid fa-tasks"></i>
+                        <span>Assign Tasks</span>
+                    </a>
+                    <a href="view-employee-skills.html" class="menu-item active">
+                        <i class="fa-solid fa-brain"></i>
+                        <span>View Employee Skills</span>
+                    </a>
+                `;
+            } else if (role === 'ld') {
+                footerAvatarBg = 'var(--primary)';
+                roleText = 'L&D COORDINATOR';
+                menuHtml = `
+                    <a href="ld-dashboard.html" class="menu-item">
+                        <i class="fa-solid fa-gauge-high"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="ld-learning.html" class="menu-item">
+                        <i class="fa-solid fa-square-plus"></i>
+                        <span>Manage Courses</span>
+                    </a>
+                    <a href="ld-add-people.html" class="menu-item">
+                        <i class="fa-solid fa-user-plus"></i>
+                        <span>Add People</span>
+                    </a>
+                    <a href="ld-directory.html" class="menu-item">
+                        <i class="fa-solid fa-users"></i>
+                        <span>Performance & Directory</span>
+                    </a>
+                    <a href="ld-assign-task.html" class="menu-item">
+                        <i class="fa-solid fa-tasks"></i>
+                        <span>Assign Tasks</span>
+                    </a>
+                    <a href="view-employee-skills.html" class="menu-item active">
+                        <i class="fa-solid fa-brain"></i>
+                        <span>View Employee Skills</span>
+                    </a>
+                `;
+            } else if (role === 'teamlead') {
+                footerAvatarBg = 'var(--secondary)';
+                roleText = 'TEAM LEAD';
+                menuHtml = `
+                    <a href="teamlead-dashboard.html" class="menu-item">
+                        <i class="fa-solid fa-chart-pie"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="teamlead-team.html" class="menu-item">
+                        <i class="fa-solid fa-users"></i>
+                        <span>Team Directory</span>
+                    </a>
+                    <a href="teamlead-reports.html" class="menu-item">
+                        <i class="fa-solid fa-chart-line"></i>
+                        <span>Team Reports</span>
+                    </a>
+                    <a href="teamlead-assign-task.html" class="menu-item">
+                        <i class="fa-solid fa-tasks"></i>
+                        <span>Assign Tasks</span>
+                    </a>
+                    <a href="view-employee-skills.html" class="menu-item active">
+                        <i class="fa-solid fa-brain"></i>
+                        <span>View Employee Skills</span>
+                    </a>
+                `;
+            }
+
+            const firstLetter = (email || 'E').substring(0, 1).toUpperCase();
+
+            sidebar.innerHTML = `
+                <div class="sidebar-brand">
+                    <img src="${brandLogo}" alt="SkillOS Logo" class="brand-logo-img">
+                </div>
+                <nav class="sidebar-menu">
+                    ${menuHtml}
+                </nav>
+                <div class="sidebar-footer">
+                    <div class="user-profile">
+                        <div class="avatar avatar-initials" id="user-sidebar-avatar" style="background-color: ${footerAvatarBg};">${firstLetter}</div>
+                        <div class="user-info">
+                            <span class="user-name" id="user-display-email">${email}</span>
+                            <span class="user-role">${roleText}</span>
+                        </div>
+                        <button class="logout-btn" id="btn-logout" title="Sign Out">
+                            <i class="fa-solid fa-right-from-bracket"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            sidebar.querySelector('#btn-logout').addEventListener('click', () => logoutSession());
+        }
+
+        // Render employee side panel list
+        const listContainer = document.getElementById('employee-list-container');
+        document.getElementById('employee-search').addEventListener('input', (e) => {
+            searchQuery = e.target.value.toLowerCase().trim();
+            renderEmployeesList();
+        });
+
+        function renderEmployeesList() {
+            if (!listContainer) return;
+            listContainer.innerHTML = '';
+
+            let filtered = globalEmployeesList;
+            if (searchQuery) {
+                filtered = globalEmployeesList.filter(e => {
+                    const name = (e.name || '').toLowerCase();
+                    const dept = (e.department || '').toLowerCase();
+                    return name.includes(searchQuery) || dept.includes(searchQuery);
+                });
+            }
+
+            if (filtered.length === 0) {
+                listContainer.innerHTML = `<div style="text-align: center; color: var(--text-muted); font-size: 13px; padding: 20px;">No employees matching filters.</div>`;
+                return;
+            }
+
+            filtered.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+
+            filtered.forEach(emp => {
+                const btn = document.createElement('div');
+                btn.className = `employee-row-btn ${selectedEmployeeUid === emp.uid ? 'active' : ''}`;
+                btn.innerHTML = `
+                    <div style="font-weight: 600; color: var(--text-primary); font-size: 13px;">${emp.name || 'Anonymous'}</div>
+                    <div style="font-size: 11px; color: var(--text-muted); display:flex; justify-content:space-between;">
+                        <span style="text-transform: capitalize;">${emp.department || 'general'}</span>
+                        <span style="text-transform: uppercase; font-size: 9px; font-weight:600; color: var(--primary);">${emp.targetRole || 'No Target'}</span>
+                    </div>
+                `;
+                btn.addEventListener('click', () => {
+                    selectedEmployeeUid = emp.uid;
+                    renderEmployeesList();
+                    loadEmployeePerformanceDetails(emp.uid);
+                });
+                listContainer.appendChild(btn);
+            });
+        }
+
+        // Load detail metrics on select
+        const detailsContainer = document.getElementById('employee-detail-panel');
+
+        function computeCompositeReadiness(uid, submissionsOverride) {
+            const emp = globalEmployeesList.find(e => e.uid === uid);
+            if (!emp) return 0;
+
+            // Skill-gap based readiness
+            let skillReadiness = 0;
+            if (emp.targetRole) {
+                const gaps = computeSkillGap(emp.skills || [], emp.targetRole);
+                if (gaps) skillReadiness = gaps.readiness;
+            }
+
+            // Assignment-performance based readiness (average of graded scores)
+            const submissions = submissionsOverride || globalSubmissionsList.filter(sub => sub.employeeId === uid);
+            const graded = submissions.filter(sub => sub.score !== null && sub.score !== undefined);
+            let assignmentReadiness = 0;
+            if (graded.length > 0) {
+                const total = graded.reduce((sum, sub) => sum + sub.score, 0);
+                assignmentReadiness = Math.round(total / graded.length);
+            }
+
+            // Composite: if there are graded assignments, blend 50/50; otherwise use skillReadiness
+            if (graded.length > 0) {
+                return Math.round((skillReadiness + assignmentReadiness) / 2);
+            }
+            return skillReadiness;
+        }
+
+        function loadEmployeePerformanceDetails(uid) {
+            const emp = globalEmployeesList.find(e => e.uid === uid);
+            if (!emp) return;
+
+            // Readiness score calculation (composite of skill gap + assignment grades)
+            let readiness = computeCompositeReadiness(uid);
+
+            // Skills chips assembly
+            let skillsHtml = '';
+            if (emp.skills && emp.skills.length > 0) {
+                emp.skills.forEach(skill => {
+                    skillsHtml += `
+                        <span class="skill-chip">
+                            <i class="fa-solid fa-circle-check"></i> ${skill}
+                        </span>
+                    `;
+                });
+            } else {
+                skillsHtml = `<span style="color: var(--text-muted); font-style: italic; font-size: 13px;">No skills added yet.</span>`;
+            }
+
+            // Submissions matched listing
+            const empSubmissions = globalSubmissionsList.filter(sub => sub.employeeId === uid);
+            let submissionsHtml = '';
+
+            if (empSubmissions.length > 0) {
+                empSubmissions.forEach(sub => {
+                    const assign = globalAssignmentsMap.get(sub.assignmentId) || { title: 'Unknown Task', description: 'Assignment records deleted.' };
+                    
+                    const scoreText = sub.score !== null ? `${sub.score}%` : 'Not Graded';
+                    const scoreClass = sub.score !== null && sub.score >= 80 ? 'var(--secondary)' : (sub.score !== null ? '#3b82f6' : 'var(--warning)');
+                    
+                    // Render answers Q&A text mapping
+                    let questionsAndAnswersHtml = '';
+                    if (assign.questions && assign.questions.length > 0) {
+                        assign.questions.forEach((q, idx) => {
+                            const empAns = sub.answers && sub.answers[idx] !== undefined ? sub.answers[idx] : '<span style="color: var(--danger); font-style: italic;">No Answer</span>';
+                            const rubricOrCorrect = q.type === 'mcq' 
+                                ? `Correct Option: <b style="color: var(--secondary);">${q.correctAnswer}</b>` 
+                                : `Expectation Rubric: <span style="color: var(--text-secondary); font-style: italic;">${q.rubric || 'None'}</span>`;
+
+                            questionsAndAnswersHtml += `
+                                <div style="margin-top: 10px; padding: 10px; background: rgba(255,255,255,0.02); border-left: 2px solid var(--border-color); border-radius: var(--radius-sm);">
+                                    <div style="font-size: 12px; font-weight: 600; color: var(--text-primary); text-align: left;">Q${idx+1}: ${q.question}</div>
+                                    <div style="font-size: 12px; color: var(--text-secondary); margin-top: 4px; text-align: left;">Employee Answer: <b style="color: var(--primary);">${empAns}</b></div>
+                                    <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px; text-align: left;">${rubricOrCorrect}</div>
+                                </div>
+                            `;
+                        });
+                    }
+
+                    // Render AI feedback status evaluation
+                    let aiBlock = '';
+                    if (sub.aiEvaluation) {
+                        aiBlock = `
+                            <div style="margin-top: 12px; background: rgba(99, 102, 241, 0.05); border: 1px solid rgba(99, 102, 241, 0.15); padding: 12px; border-radius: var(--radius-sm); text-align: left;">
+                                <div style="font-size: 12px; font-weight: 600; color: var(--primary); display:flex; align-items:center; gap:6px;">
+                                    <i class="fa-solid fa-robot"></i> AI Co-pilot Evaluation Profile
+                                </div>
+                                <div style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">Suggested Score: <b>${sub.aiEvaluation.suggestedScore}%</b></div>
+                                <div style="font-size: 11px; color: var(--text-muted); font-style: italic; margin-top: 2px;">Feedback: "${sub.aiEvaluation.feedback}"</div>
+                            </div>
+                        `;
+                    } else {
+                        aiBlock = `
+                            <div style="margin-top: 12px; background: rgba(255,255,255,0.02); padding: 10px; border-radius: var(--radius-sm); font-size: 11px; color: var(--text-muted); font-style: italic; text-align: left;">
+                                AI Evaluation pipeline not triggered yet.
+                            </div>
+                        `;
+                    }
+
+                    // Auto-grade calculation based on correct vs wrong MCQ answers
+                    let mcqCount = 0;
+                    let mcqCorrect = 0;
+                    if (assign.questions && assign.questions.length > 0) {
+                        assign.questions.forEach((q, idx) => {
+                            if (q.type === 'mcq') {
+                                mcqCount++;
+                                const empAns = sub.answers && sub.answers[idx] !== undefined ? sub.answers[idx] : '';
+                                if (empAns === q.correctAnswer) {
+                                    mcqCorrect++;
+                                }
+                            }
+                        });
+                    }
+                    const mcqScore = mcqCount > 0 ? Math.round((mcqCorrect / mcqCount) * 100) : null;
+                    const defaultGrade = sub.score !== null ? sub.score : (mcqScore !== null ? mcqScore : (sub.aiEvaluation ? sub.aiEvaluation.suggestedScore : 80));
+
+                    // Render manual override scorecard controls
+                    let reviewForm = `
+                        <div class="override-grade-box">
+                            <div style="display:flex; align-items:center; gap: 8px;">
+                                <label style="font-size: 12px; color: var(--text-muted);">Grade Score (%):</label>
+                                <input type="number" class="custom-input override-score-input" min="0" max="100" value="${defaultGrade}" style="width: 70px; background: var(--bg-primary); padding: 4px 8px;">
+                                ${mcqScore !== null ? `<span style="font-size: 11px; color: var(--secondary); font-weight: 600;"><i class="fa-solid fa-square-poll-vertical"></i> MCQ Auto-grade: ${mcqScore}% (${mcqCorrect}/${mcqCount} correct)</span>` : ''}
+                            </div>
+                            <div style="display:flex; align-items:center; gap: 8px;">
+                                <label style="font-size: 12px; color: var(--text-muted); cursor:pointer;">
+                                    <input type="checkbox" class="override-approved-checkbox" ${sub.approved || mcqScore === 100 ? 'checked' : ''}> Approved
+                                </label>
+                            </div>
+                            <button class="btn btn-primary btn-sm btn-submit-override" data-sub-id="${sub.id}" style="padding: 4px 12px; font-size: 11px; background-color: var(--primary); border-color: var(--primary);">
+                                <i class="fa-solid fa-check"></i> Submit Evaluation
+                            </button>
+                        </div>
+                    `;
+
+                    submissionsHtml += `
+                        <div class="submission-card" id="sub-card-${sub.id}" style="transition: border-color 0.4s ease;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                <div>
+                                    <h4 style="margin: 0; font-size: 14px; color: var(--text-primary); text-align: left;">${assign.title}</h4>
+                                    <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px; text-align: left;">Completed at: ${sub.completedAt ? new Date(sub.completedAt.seconds * 1000).toLocaleString() : 'Recent'}</div>
+                                </div>
+                                <div style="display: flex; align-items: center; gap: 8px;">
+                                    <span class="badge score-badge" style="background: rgba(99, 102, 241, 0.1); color: ${scoreClass}; border-radius: 4px; padding: 2px 8px; font-size: 11px; font-weight: 600; transition: color 0.4s ease;">
+                                        ${scoreText}
+                                    </span>
+                                    <span class="work-complete-tag" style="display: ${sub.status === 'graded' && sub.approved ? 'inline-flex' : 'none'}; align-items: center; gap: 5px; background: rgba(16, 185, 129, 0.12); color: var(--secondary); font-size: 10px; font-weight: 700; padding: 3px 9px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.5px; border: 1px solid rgba(16,185,129,0.25);">
+                                        <i class="fa-solid fa-circle-check"></i> Work Completed
+                                    </span>
+                                </div>
+                            </div>
+                            
+                            <!-- Toggle details trigger -->
+                            <details style="margin-top: 10px; text-align: left;">
+                                <summary style="font-size: 12px; color: var(--primary); cursor: pointer; outline: none; font-weight: 500;">
+                                    View Employee Responses &amp; Rubrics
+                                </summary>
+                                <div style="margin-top: 8px;">
+                                    ${questionsAndAnswersHtml}
+                                </div>
+                            </details>
+                            
+                            ${aiBlock}
+                            ${reviewForm}
+                        </div>
+                    `;
+                });
+            } else {
+                submissionsHtml = `<div style="text-align: center; color: var(--text-muted); font-style: italic; font-size: 13px; padding: 30px; border: 1px dashed var(--border-color); border-radius: var(--radius-sm);">No assignment submissions logged.</div>`;
+            }
+
+            detailsContainer.innerHTML = `
+                <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 20px; margin-bottom: 24px;">
+                    <div style="display: flex; align-items: center; gap: 16px;">
+                        <div class="avatar avatar-initials" style="background-color: var(--primary); font-size: 20px; width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 600; color: white;">
+                            ${(emp.name || 'E').substring(0, 1).toUpperCase()}
+                        </div>
+                        <div>
+                            <h2 style="margin: 0; font-size: 20px; font-weight: 700; color: var(--text-primary); text-align: left;">${emp.name || 'Anonymous'}</h2>
+                            <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px; text-align: left;">${emp.email} &bull; <span style="text-transform: capitalize;">${emp.department || 'general'}</span></div>
+                        </div>
+                    </div>
+                    <div style="text-align: right;">
+                        <div style="font-size: 11px; color: var(--text-muted); text-transform: uppercase;">Ready Index</div>
+                        <div id="ready-index-display-${uid}" style="font-size: 22px; font-weight: 800; color: var(--secondary); font-family: 'Outfit', sans-serif; transition: all 0.4s ease;">${readiness}%</div>
+                        <div style="font-size: 10px; color: var(--text-muted); margin-top: 2px; font-style: italic;">Skills + Assignments</div>
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 24px;">
+                    <h3 style="font-size: 14px; margin-bottom: 8px; font-weight: 600; text-align: left;">Current Competency Profile</h3>
+                    <div class="skills-chip-container">
+                        ${skillsHtml}
+                    </div>
+                </div>
+
+                <div>
+                    <h3 style="font-size: 14px; margin-bottom: 12px; font-weight: 600; text-align: left;">Upskilling Assignments &amp; Tasks</h3>
+                    <div>
+                        ${submissionsHtml}
+                    </div>
+                </div>
+            `;
+
+            // Setup triggers for dynamic evaluation submit buttons
+            detailsContainer.querySelectorAll('.btn-submit-override').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const subId = btn.getAttribute('data-sub-id');
+                    const parent = btn.closest('.override-grade-box');
+                    const score = parseInt(parent.querySelector('.override-score-input').value, 10) || 0;
+                    const approved = parent.querySelector('.override-approved-checkbox').checked;
+
+                    btn.disabled = true;
+                    btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i>`;
+
+                    try {
+                        await reviewSubmission(subId, currentUid, approved, score);
+
+                        // Update the submission score badge inline
+                        const submissionCard = document.getElementById(`sub-card-${subId}`);
+                        if (submissionCard) {
+                            const scoreBadge = submissionCard.querySelector('.score-badge');
+                            if (scoreBadge) {
+                                const scoreColor = score >= 80 ? 'var(--secondary)' : '#3b82f6';
+                                scoreBadge.style.color = scoreColor;
+                                scoreBadge.textContent = `${score}%`;
+                            }
+
+                            // Show Work Completed tag
+                            const completeTag = submissionCard.querySelector('.work-complete-tag');
+                            if (completeTag) {
+                                completeTag.style.display = 'inline-flex';
+                                completeTag.style.transform = 'scale(0.6)';
+                                completeTag.style.opacity = '0';
+                                completeTag.style.transition = 'transform 0.35s ease, opacity 0.35s ease';
+                                setTimeout(() => {
+                                    completeTag.style.transform = 'scale(1)';
+                                    completeTag.style.opacity = '1';
+                                }, 20);
+                            }
+
+                            // Lock card with green border
+                            submissionCard.style.borderColor = 'rgba(16, 185, 129, 0.4)';
+                            submissionCard.style.background = 'rgba(16, 185, 129, 0.02)';
+
+                            // Hide the grade form so no double-submitting
+                            const gradeBox = submissionCard.querySelector('.override-grade-box');
+                            if (gradeBox) {
+                                gradeBox.style.transition = 'opacity 0.3s ease, max-height 0.4s ease';
+                                gradeBox.style.opacity = '0';
+                                gradeBox.style.maxHeight = '0';
+                                gradeBox.style.overflow = 'hidden';
+                                gradeBox.style.marginTop = '0';
+                                gradeBox.style.padding = '0';
+                            }
+                        }
+
+                        // Recalculate and animate the Ready Index in the header
+                        // Build a temporary override of submissions with the updated score
+                        const tempSubs = globalSubmissionsList.map(sub => {
+                            if (sub.id === subId) return { ...sub, score, approved };
+                            return sub;
+                        });
+                        const newReadiness = computeCompositeReadiness(uid, tempSubs.filter(s => s.employeeId === uid));
+                        const readinessEl = document.getElementById(`ready-index-display-${uid}`);
+                        if (readinessEl) {
+                            // Animate with a brief scale + color flash
+                            readinessEl.style.transform = 'scale(1.25)';
+                            readinessEl.style.color = newReadiness >= 80 ? 'var(--secondary)' : (newReadiness >= 50 ? '#3b82f6' : 'var(--warning)');
+                            readinessEl.textContent = `${newReadiness}%`;
+                            setTimeout(() => { readinessEl.style.transform = 'scale(1)'; }, 350);
+                        }
+
+                        btn.innerHTML = `<i class="fa-solid fa-check-double"></i> Work Completed`;
+                        btn.style.background = 'rgba(16, 185, 129, 0.15)';
+                        btn.style.borderColor = 'var(--secondary)';
+                        btn.style.color = 'var(--secondary)';
+
+                        showToast(`✅ Evaluation saved! Ready Index updated to ${newReadiness}%`, "success");
+                    } catch (err) {
+                        console.error("Evaluation update failed:", err);
+                        showToast(`Failed: ${err.message}`, "error");
+                        btn.disabled = false;
+                        btn.innerHTML = `<i class="fa-solid fa-check"></i> Submit Evaluation`;
+                    }
+                });
+            });
+        }
+    </script>
+</body>
+</html>

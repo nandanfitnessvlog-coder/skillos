@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillOS | Edit Profile</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Style Sheets -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <style>
+        .skill-cloud {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .skill-tag {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            font-weight: 500;
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            color: var(--text-primary);
+        }
+        .skill-tag i {
+            cursor: pointer;
+            color: var(--danger);
+        }
+        .skill-tag i:hover {
+            color: #ff3333;
+        }
+        .suggestions-dropdown {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            max-height: 200px;
+            overflow-y: auto;
+            position: absolute;
+            width: 100%;
+            z-index: 10;
+            display: none;
+        }
+        .suggestion-item {
+            padding: 10px 14px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        .suggestion-item:hover {
+            background: rgba(99, 102, 241, 0.1);
+        }
+    </style>
+</head>
+<body class="dark-theme">
+
+    <div class="app-container">
+        
+        <!-- Sidebar Menu Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <img src="images/logo.svg" alt="SkillOS Logo" class="brand-logo-img">
+            </div>
+            <nav class="sidebar-menu">
+                <a href="employee-dashboard.html" class="menu-item">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="employee-profile.html" class="menu-item active">
+                    <i class="fa-solid fa-circle-user"></i>
+                    <span>My Profile</span>
+                </a>
+                <a href="employee-career-path.html" class="menu-item">
+                    <i class="fa-solid fa-route"></i>
+                    <span>Career Path</span>
+                </a>
+                <a href="employee-learning.html" class="menu-item">
+                    <i class="fa-solid fa-book-open"></i>
+                    <span>Learning Modules</span>
+                </a>
+                <a href="employee-ai-coach.html" class="menu-item">
+                    <i class="fa-solid fa-robot"></i>
+                    <span>AI Learning Coach</span>
+                </a>
+                <a href="employee-tasks.html" class="menu-item">
+                    <i class="fa-solid fa-clipboard-list"></i>
+                    <span>Assigned Tasks</span>
+                </a>
+                <a href="employee-tests.html" class="menu-item">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                    <span>Tests &amp; Quizzes</span>
+                </a>
+                <a href="employee-certificates.html" class="menu-item">
+                    <i class="fa-solid fa-award"></i>
+                    <span>Certifications</span>
+                </a>
+                <a href="employee-progress.html" class="menu-item">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span>Learning Progress</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="avatar avatar-initials" id="user-sidebar-avatar">U</div>
+                    <div class="user-info">
+                        <span class="user-name" id="user-display-email">Loading...</span>
+                        <span class="user-role" id="user-display-role">EMPLOYEE</span>
+                    </div>
+                    <button class="logout-btn" id="btn-logout" title="Sign Out">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Content Area -->
+        <div class="content-wrapper">
+            <header class="top-navbar">
+                <div class="search-bar">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" placeholder="Search tasks, roadmaps, tutorials...">
+                </div>
+                <div class="navbar-actions">
+                    <div class="sync-indicator">
+                        <span class="status-dot pulsing"></span>
+                        <span>Synced</span>
+                    </div>
+                    <button class="icon-btn" id="btn-theme-toggle">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                </div>
+            </header>
+
+            <main class="main-content">
+                <div class="section-header animate-slide-up">
+                    <div>
+                        <span class="text-gradient uppercase tracking-widest font-semibold text-xs">Identity</span>
+                        <h1>My Profile &amp; Goals</h1>
+                    </div>
+                </div>
+
+                <div class="layout-grid animate-slide-up">
+                    
+                    <!-- Left: Profile Editor Card -->
+                    <div class="panel-card glassmorphic">
+                        <h3>Update Corporate Profile</h3>
+                        <form id="form-profile" onsubmit="return false;">
+                            <div class="form-group">
+                                <label for="edit-name">Full Name</label>
+                                <input type="text" id="edit-name" class="custom-input" placeholder="Jane Smith" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="edit-dept">Department</label>
+                                <select id="edit-dept" class="custom-input" style="background-color: var(--input-bg);">
+                                    <option value="engineering">Engineering</option>
+                                    <option value="data">Data &amp; Analytics</option>
+                                    <option value="marketing">Marketing &amp; Sales</option>
+                                    <option value="finance">Finance &amp; Ops</option>
+                                    <option value="hr">HR &amp; Recruiting</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="edit-target-role">Target Role</label>
+                                <select id="edit-target-role" class="custom-input" style="background-color: var(--input-bg);">
+                                    <option value="">Select Target Role</option>
+                                    <option value="Data Analyst">Data Analyst</option>
+                                    <option value="Data Scientist">Data Scientist</option>
+                                    <option value="ML Engineer">ML Engineer</option>
+                                    <option value="Frontend Developer">Frontend Developer</option>
+                                    <option value="Backend Developer">Backend Developer</option>
+                                    <option value="Full Stack Developer">Full Stack Developer</option>
+                                    <option value="Product Manager">Product Manager</option>
+                                    <option value="UX Designer">UX Designer</option>
+                                    <option value="DevOps Engineer">DevOps Engineer</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="edit-career-goal">Career Target / Goal</label>
+                                <input type="text" id="edit-career-goal" class="custom-input" placeholder="e.g. Lead fullstack migration next year">
+                            </div>
+
+                            <button type="submit" class="btn btn-primary" id="btn-save-profile" style="margin-top: 10px;">Save Profile Details</button>
+                        </form>
+                    </div>
+
+                    <!-- Right: Skills Selector Cloud -->
+                    <div class="panel-card glassmorphic">
+                        <h3>My Competencies &amp; Skills</h3>
+                        <div class="form-group" style="position: relative; margin-top: 15px;">
+                            <label for="search-skill">Add Skills</label>
+                            <div class="input-icon-wrapper">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                                <input type="text" id="search-skill" class="custom-input" placeholder="Search skills (e.g. Python, SQL)">
+                            </div>
+                            <div class="suggestions-dropdown" id="suggestions-box"></div>
+                        </div>
+
+                        <div class="skill-cloud" id="skills-container">
+                            <!-- Populated tags will show here -->
+                        </div>
+                    </div>
+
+                </div>
+            </main>
+        </div>
+
+    </div>
+
+    <!-- Script connection -->
+    <script type="module">
+        import { updateProfile } from './js/employee.js';
+        import { SKILL_LIBRARY } from './js/app.js';
+        import { db } from './firebase/firebase-config.js';
+        import { collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        // Load departments dynamically
+        const deptSelect = document.getElementById('edit-dept');
+        if (deptSelect) {
+            getDocs(collection(db, 'departments')).then(snapshot => {
+                const depts = [];
+                snapshot.forEach(doc => depts.push({ id: doc.id, ...doc.data() }));
+                
+                if (depts.length > 0) {
+                    const currentVal = deptSelect.value;
+                    deptSelect.innerHTML = depts.map(d => `<option value="${d.id}">${d.name}</option>`).join('');
+                    if (currentVal) deptSelect.value = currentVal;
+                }
+            }).catch(e => console.error("Failed to load departments:", e));
+        }
+
+        let userSkills = [];
+
+        window.addEventListener('profileSynced', (e) => {
+            const user = e.detail.user;
+            
+            document.getElementById('edit-name').value = user.name || '';
+            document.getElementById('edit-dept').value = user.department || 'engineering';
+            document.getElementById('edit-target-role').value = user.targetRole || '';
+            document.getElementById('edit-career-goal').value = user.careerGoal || '';
+
+            userSkills = user.skills || [];
+            renderSkillsCloud();
+        });
+
+        // Search Suggestion System
+        const searchInput = document.getElementById('search-skill');
+        const suggestionsBox = document.getElementById('suggestions-box');
+
+        // Flat master skill array
+        const masterSkillsList = [];
+        Object.keys(SKILL_LIBRARY).forEach(cat => {
+            SKILL_LIBRARY[cat].forEach(skill => {
+                masterSkillsList.push(skill);
+            });
+        });
+
+        searchInput.addEventListener('input', () => {
+            const val = searchInput.value.toLowerCase();
+            suggestionsBox.innerHTML = '';
+            if (!val) {
+                suggestionsBox.style.display = 'none';
+                return;
+            }
+
+            const filtered = masterSkillsList.filter(s => s.toLowerCase().includes(val) && !userSkills.includes(s));
+            if (filtered.length === 0) {
+                suggestionsBox.style.display = 'none';
+                return;
+            }
+
+            filtered.slice(0, 5).forEach(skill => {
+                const div = document.createElement('div');
+                div.className = 'suggestion-item';
+                div.innerText = skill;
+                div.addEventListener('click', () => {
+                    userSkills.push(skill);
+                    renderSkillsCloud();
+                    searchInput.value = '';
+                    suggestionsBox.style.display = 'none';
+                });
+                suggestionsBox.appendChild(div);
+            });
+            suggestionsBox.style.display = 'block';
+        });
+
+        // Hide suggestions when clicking outside
+        document.addEventListener('click', (e) => {
+            if (e.target !== searchInput) suggestionsBox.style.display = 'none';
+        });
+
+        function renderSkillsCloud() {
+            const container = document.getElementById('skills-container');
+            container.innerHTML = '';
+            
+            userSkills.forEach(skill => {
+                const tag = document.createElement('div');
+                tag.className = 'skill-tag';
+                tag.innerHTML = `
+                    <span>${skill}</span>
+                    <i class="fa-solid fa-circle-xmark btn-remove" data-skill="${skill}"></i>
+                `;
+                tag.querySelector('.btn-remove').addEventListener('click', () => {
+                    userSkills = userSkills.filter(s => s !== skill);
+                    renderSkillsCloud();
+                });
+                container.appendChild(tag);
+            });
+        }
+
+        // Handle Profile Form Submit
+        document.getElementById('btn-save-profile').addEventListener('click', async () => {
+            const name = document.getElementById('edit-name').value;
+            const dept = document.getElementById('edit-dept').value;
+            const targetRole = document.getElementById('edit-target-role').value;
+            const careerGoal = document.getElementById('edit-career-goal').value;
+
+            const btn = document.getElementById('btn-save-profile');
+            btn.disabled = true;
+            btn.innerText = "Saving Profile...";
+
+            await updateProfile({
+                name,
+                department: dept,
+                targetRole,
+                careerGoal,
+                skills: userSkills
+            });
+
+            btn.disabled = false;
+            btn.innerText = "Save Profile Details";
+        });
+    </script>
+</body>
+</html>

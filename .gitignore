@@ -1,0 +1,9 @@
+.vscode/
+.gemini/
+.DS_Store
+Thumbs.db
+*.log
+tmp/
+temp/
+node_modules/
+**/node_modules/

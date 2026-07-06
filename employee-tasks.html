@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillOS | Assigned Tasks</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Style Sheets -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <style>
+        .task-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-color);
+            padding: 24px;
+            border-radius: var(--radius-sm);
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            transition: all var(--transition-fast);
+        }
+        .task-card:hover {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.02);
+        }
+        .task-status-tag {
+            padding: 4px 10px;
+            font-size: 11px;
+            font-weight: 600;
+            border-radius: 20px;
+            text-transform: uppercase;
+        }
+        .status-pending {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+        .status-submitted {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--secondary);
+        }
+        .status-graded {
+            background: rgba(59, 130, 246, 0.1);
+            color: #3b82f6;
+        }
+        .question-card {
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px solid var(--border-color);
+            padding: 20px;
+            border-radius: var(--radius-sm);
+            margin-bottom: 16px;
+        }
+        .mcq-option {
+            padding: 12px 16px;
+            border: 1px solid var(--border-color);
+            background: var(--input-bg);
+            border-radius: var(--radius-sm);
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="dark-theme">
+
+    <div class="app-container">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <img src="images/logo.svg" alt="SkillOS Logo" class="brand-logo-img">
+            </div>
+            <nav class="sidebar-menu">
+                <a href="employee-dashboard.html" class="menu-item">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="employee-profile.html" class="menu-item">
+                    <i class="fa-solid fa-circle-user"></i>
+                    <span>My Profile</span>
+                </a>
+                <a href="employee-career-path.html" class="menu-item">
+                    <i class="fa-solid fa-route"></i>
+                    <span>Career Path</span>
+                </a>
+                <a href="employee-learning.html" class="menu-item">
+                    <i class="fa-solid fa-book-open"></i>
+                    <span>Learning Modules</span>
+                </a>
+                <a href="employee-ai-coach.html" class="menu-item">
+                    <i class="fa-solid fa-robot"></i>
+                    <span>AI Learning Coach</span>
+                </a>
+                <a href="employee-tasks.html" class="menu-item active">
+                    <i class="fa-solid fa-clipboard-list"></i>
+                    <span>Assigned Tasks</span>
+                </a>
+                <a href="employee-tests.html" class="menu-item">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                    <span>Tests &amp; Quizzes</span>
+                </a>
+                <a href="employee-certificates.html" class="menu-item">
+                    <i class="fa-solid fa-award"></i>
+                    <span>Certifications</span>
+                </a>
+                <a href="employee-progress.html" class="menu-item">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span>Learning Progress</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="avatar avatar-initials" id="user-sidebar-avatar">U</div>
+                    <div class="user-info">
+                        <span class="user-name" id="user-display-email">Loading...</span>
+                        <span class="user-role" id="user-display-role">EMPLOYEE</span>
+                    </div>
+                    <button class="logout-btn" id="btn-logout" title="Sign Out">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Content Area -->
+        <div class="content-wrapper">
+            <header class="top-navbar">
+                <div class="search-bar">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" placeholder="Search tasks, roadmaps, tutorials...">
+                </div>
+                <div class="navbar-actions">
+                    <div class="sync-indicator">
+                        <span class="status-dot pulsing"></span>
+                        <span>Synced</span>
+                    </div>
+                    <button class="icon-btn" id="btn-theme-toggle">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                </div>
+            </header>
+
+            <main class="main-content" id="main-tasks-container">
+                <div class="section-header animate-slide-up">
+                    <div>
+                        <span class="text-gradient uppercase tracking-widest font-semibold text-xs">Directives</span>
+                        <h1>Assigned Upskilling Tasks</h1>
+                    </div>
+                </div>
+
+                <!-- Tasks Listing view -->
+                <div id="tasks-list-wrapper" class="animate-slide-up">
+                    <p style="color: var(--text-secondary);">Querying assigned tasks...</p>
+                </div>
+            </main>
+        </div>
+
+    </div>
+
+    <!-- Script connection -->
+    <script type="module">
+        import { getProgressLogs } from './js/employee.js';
+        import { getAssignmentsForEmployee, submitAssignment } from './js/assignments.js';
+        import { showToast } from './js/app.js';
+        import { logoutSession } from './js/auth.js';
+        import { db, auth } from './firebase/firebase-config.js';
+        import { collection, query, where, getDocs, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+        // Initialize logout session hooks
+        const logoutBtn = document.getElementById('btn-logout');
+        if (logoutBtn) {
+            logoutBtn.addEventListener('click', () => logoutSession());
+        }
+
+        let currentUid = null;
+        let assignmentsList = [];
+        let submissionsList = [];
+
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                currentUid = user.uid;
+                document.getElementById('user-display-email').innerText = user.email;
+                const initial = user.email.charAt(0).toUpperCase();
+                const avatar = document.getElementById('user-sidebar-avatar');
+                if (avatar) avatar.innerText = initial;
+
+                // Ensure user profile document exists in Firestore to satisfy security rule role checks
+                const userDocRef = doc(db, 'users', user.uid);
+                const userDoc = await getDoc(userDocRef);
+                if (!userDoc.exists()) {
+                    try {
+                        await setDoc(userDocRef, {
+                            uid: user.uid,
+                            name: user.email.split('@')[0],
+                            email: user.email,
+                            role: 'employee', // default to employee since they are visiting employee portal
+                            department: 'general',
+                            skills: [],
+                            certifications: [],
+                            targetRole: '',
+                            learningProgress: 0,
+                            createdAt: new Date()
+                        });
+                        console.log("Seeded missing user profile for UID:", user.uid);
+                    } catch (e) {
+                        console.warn("Failed to auto-seed user profile:", e);
+                    }
+                }
+                
+                await loadTasksData();
+            }
+        });
+
+        async function loadTasksData() {
+            const wrapper = document.getElementById('tasks-list-wrapper');
+            try {
+                // Fetch assignments scoped to this user
+                assignmentsList = await getAssignmentsForEmployee(currentUid);
+
+                // Fetch submissions by this user
+                const subQ = query(collection(db, 'assignmentSubmissions'), where('employeeId', '==', currentUid));
+                const subSnap = await getDocs(subQ);
+                submissionsList = subSnap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+
+                renderTasksList();
+            } catch (err) {
+                console.error("Failed to load assignments list:", err);
+                wrapper.innerHTML = `<div style="color: var(--danger); padding: 20px;">Failed to load assignments: ${err.message}</div>`;
+            }
+        }
+
+        function renderTasksList() {
+            const wrapper = document.getElementById('tasks-list-wrapper');
+            wrapper.innerHTML = '';
+
+            if (assignmentsList.length === 0) {
+                wrapper.innerHTML = `<div style="text-align: center; color: var(--text-secondary); padding: 40px;">No upskilling tasks have been assigned to you.</div>`;
+                return;
+            }
+
+            assignmentsList.forEach(task => {
+                const submission = submissionsList.find(sub => sub.assignmentId === task.id);
+                let statusHtml = `<span class="task-status-tag status-pending">Pending</span>`;
+                let btnHtml = `<button class="btn btn-secondary btn-sm btn-start-task" data-id="${task.id}">Start Task</button>`;
+
+                if (submission) {
+                    if (submission.status === 'graded') {
+                        statusHtml = `<span class="task-status-tag status-graded" style="background: rgba(16,185,129,0.1); color: var(--secondary);">&#10003; Graded &bull; ${submission.score}%</span>`;
+                        btnHtml = `<button class="btn btn-sm btn-view-results" data-id="${task.id}" style="background: linear-gradient(135deg, var(--secondary), #059669); border: none; color: white; font-weight: 600; cursor: pointer; padding: 8px 14px; border-radius: var(--radius-sm); display: flex; align-items: center; gap: 6px;"><i class="fa-solid fa-chart-bar"></i> View Results</button>`;
+                    } else {
+                        statusHtml = `<span class="task-status-tag status-submitted"><i class="fa-solid fa-clock" style="margin-right: 4px;"></i>In Review</span>`;
+                        btnHtml = `<span style="font-size: 13px; color: var(--text-muted);"><i class="fa-solid fa-clock" style="color: var(--warning); margin-right: 4px;"></i> Awaiting evaluation...</span>`;
+                    }
+                }
+
+                const date = task.dueDate ? new Date(task.dueDate).toLocaleDateString() : 'N/A';
+                const card = document.createElement('div');
+                card.className = 'task-card glassmorphic';
+                card.innerHTML = `
+                    <div style="flex: 1;">
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
+                            <h3 style="margin: 0; font-size: 16px;">${task.title}</h3>
+                            ${statusHtml}
+                        </div>
+                        <p style="color: var(--text-secondary); font-size: 13px; margin: 0 0 8px 0; max-width: 600px;">${task.description}</p>
+                        <div style="font-size: 11px; color: var(--text-muted);">
+                            <span>Due Date: <b>${date}</b></span> &bull; 
+                            <span>Questions: <b>${task.questions ? task.questions.length : 0}</b></span>
+                        </div>
+                    </div>
+                    <div>
+                        ${btnHtml}
+                    </div>
+                `;
+
+                const startBtn = card.querySelector('.btn-start-task');
+                if (startBtn) {
+                    startBtn.addEventListener('click', () => renderActiveTask(task));
+                }
+
+                const resultsBtn = card.querySelector('.btn-view-results');
+                if (resultsBtn) {
+                    const sub = submissionsList.find(s => s.assignmentId === task.id);
+                    resultsBtn.addEventListener('click', () => renderResultsView(task, sub));
+                }
+
+                wrapper.appendChild(card);
+            });
+        }
+
+        function renderActiveTask(task) {
+            const mainContainer = document.getElementById('main-tasks-container');
+            mainContainer.innerHTML = `
+                <div class="section-header animate-slide-up">
+                    <div>
+                        <button class="btn btn-secondary btn-sm" id="btn-back-to-list" style="margin-bottom: 12px;"><i class="fa-solid fa-arrow-left"></i> Back to Tasks</button>
+                        <h1>${task.title}</h1>
+                        <p style="color: var(--text-secondary); margin-top: 4px; max-width: 800px;">${task.description}</p>
+                    </div>
+                </div>
+
+                <form id="form-submit-task" onsubmit="return false;" class="animate-slide-up" style="max-width: 800px; margin-top: 20px;">
+                    <div id="active-task-questions-container">
+                        <!-- Render questions dynamically -->
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" id="btn-task-submit" style="margin-top: 20px; width: 100%;">Submit Assignment</button>
+                </form>
+            `;
+
+            document.getElementById('btn-back-to-list').addEventListener('click', () => {
+                location.reload();
+            });
+
+            const qContainer = document.getElementById('active-task-questions-container');
+            if (!task.questions || task.questions.length === 0) {
+                qContainer.innerHTML = `<div style="background: rgba(255,255,255,0.01); border: 1px solid var(--border-color); padding: 30px; border-radius: var(--radius-sm); text-align: center;">
+                    <i class="fa-solid fa-check-double" style="font-size: 32px; color: var(--secondary); margin-bottom: 10px; display: block;"></i>
+                    No assessment questions required. Mark the task complete below.
+                </div>`;
+            } else {
+                task.questions.forEach((q, qIdx) => {
+                    const card = document.createElement('div');
+                    card.className = 'question-card';
+                    card.setAttribute('data-idx', qIdx);
+                    card.setAttribute('data-type', q.type);
+
+                    if (q.type === 'mcq') {
+                        let optionsHtml = '';
+                        q.options.forEach((opt, optIdx) => {
+                            optionsHtml += `
+                                <label class="mcq-option">
+                                    <input type="radio" name="question-${qIdx}" value="${opt}" required>
+                                    <span>${opt}</span>
+                                </label>
+                            `;
+                        });
+                        card.innerHTML = `
+                            <div style="font-weight: 600; font-size: 14px; color: var(--text-primary); margin-bottom: 10px;">Question ${qIdx + 1}: ${q.question}</div>
+                            <div style="display: flex; flex-direction: column; gap: 4px;">
+                                ${optionsHtml}
+                            </div>
+                        `;
+                    } else if (q.type === 'free_text') {
+                        card.innerHTML = `
+                            <div style="font-weight: 600; font-size: 14px; color: var(--text-primary); margin-bottom: 10px;">Question ${qIdx + 1}: ${q.question}</div>
+                            <textarea class="custom-input" name="question-${qIdx}" placeholder="Type your response here..." required style="width: 100%; height: 100px; resize: none; background-color: var(--input-bg);"></textarea>
+                        `;
+                    }
+                    qContainer.appendChild(card);
+                });
+            }
+
+            const form = document.getElementById('form-submit-task');
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+
+                const answers = [];
+                if (task.questions && task.questions.length > 0) {
+                    task.questions.forEach((q, qIdx) => {
+                        let val = '';
+                        if (q.type === 'mcq') {
+                            const selected = form.querySelector(`input[name="question-${qIdx}"]:checked`);
+                            val = selected ? selected.value : '';
+                        } else if (q.type === 'free_text') {
+                            val = form.querySelector(`textarea[name="question-${qIdx}"]`).value;
+                        }
+                        answers.push(val);
+                    });
+                }
+
+                const btnSubmit = document.getElementById('btn-task-submit');
+                btnSubmit.disabled = true;
+                btnSubmit.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Submitting...`;
+
+                try {
+                    await submitAssignment(task.id, currentUid, answers);
+                    showToast("Assignment submitted successfully!", "success");
+                    setTimeout(() => {
+                        location.reload();
+                    }, 1500);
+                } catch (err) {
+                    console.error("Submission failed:", err);
+                    showToast(`Submission failed: ${err.message}`, "error");
+                    btnSubmit.disabled = false;
+                    btnSubmit.innerHTML = `Submit Assignment`;
+                }
+            });
+        }
+
+        function renderResultsView(task, submission) {
+            const mainContainer = document.getElementById('main-tasks-container');
+
+            const scoreNum = (submission && submission.score !== null && submission.score !== undefined) ? submission.score : 0;
+            const scoreColor = scoreNum >= 80 ? 'var(--secondary)' : (scoreNum >= 50 ? '#3b82f6' : 'var(--danger)');
+            const scoreLabel = scoreNum >= 80 ? '🏆 Excellent Work!' : (scoreNum >= 50 ? '👍 Satisfactory' : '📚 Needs Improvement');
+            const isApproved = submission && submission.approved;
+
+            // Q&A breakdown
+            let qaHtml = '';
+            if (task.questions && task.questions.length > 0) {
+                task.questions.forEach((q, idx) => {
+                    const empAnswer = submission && submission.answers && submission.answers[idx] !== undefined ? submission.answers[idx] : 'Not answered';
+
+                    if (q.type === 'mcq') {
+                        const isCorrect = empAnswer === q.correctAnswer;
+                        const correctBadge = isCorrect
+                            ? `<span style="background:rgba(16,185,129,0.1);color:var(--secondary);font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;margin-left:8px;">✓ Correct</span>`
+                            : `<span style="background:rgba(239,68,68,0.1);color:var(--danger);font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;margin-left:8px;">✗ Incorrect</span>`;
+
+                        const optionsHtml = q.options.map(opt => {
+                            const isCorrectOpt = opt === q.correctAnswer;
+                            const isYourAnswer = opt === empAnswer;
+                            const wrongAnswer = isYourAnswer && !isCorrectOpt;
+                            const bg = isCorrectOpt ? 'rgba(16,185,129,0.08)' : (wrongAnswer ? 'rgba(239,68,68,0.06)' : 'rgba(255,255,255,0.01)');
+                            const border = isCorrectOpt ? 'rgba(16,185,129,0.3)' : (wrongAnswer ? 'rgba(239,68,68,0.2)' : 'var(--border-color)');
+                            const icon = isCorrectOpt
+                                ? `<i class="fa-solid fa-check" style="color:var(--secondary);font-size:10px;"></i>`
+                                : (wrongAnswer ? `<i class="fa-solid fa-xmark" style="color:var(--danger);font-size:10px;"></i>` : `<span style="width:10px;display:inline-block;"></span>`);
+                            const label = isCorrectOpt
+                                ? `<span style="font-size:10px;color:var(--secondary);margin-left:auto;font-weight:700;">Correct</span>`
+                                : (wrongAnswer ? `<span style="font-size:10px;color:var(--danger);margin-left:auto;font-weight:700;">Your Answer</span>` : '');
+                            const textColor = isCorrectOpt ? 'var(--secondary)' : (wrongAnswer ? 'var(--danger)' : 'var(--text-secondary)');
+
+                            return `<div style="padding:8px 12px;border-radius:6px;font-size:12px;display:flex;align-items:center;gap:8px;background:${bg};border:1px solid ${border};margin-top:6px;">
+                                ${icon}
+                                <span style="color:${textColor};">${opt}</span>
+                                ${label}
+                            </div>`;
+                        }).join('');
+
+                        qaHtml += `
+                            <div style="background:rgba(255,255,255,0.02);border:1px solid var(--border-color);border-radius:var(--radius-sm);padding:16px;margin-bottom:12px;">
+                                <div style="font-size:13px;font-weight:600;color:var(--text-primary);margin-bottom:10px;display:flex;align-items:center;flex-wrap:wrap;gap:4px;">
+                                    Q${idx+1}: ${q.question} ${correctBadge}
+                                </div>
+                                ${optionsHtml}
+                            </div>`;
+
+                    } else {
+                        qaHtml += `
+                            <div style="background:rgba(255,255,255,0.02);border:1px solid var(--border-color);border-radius:var(--radius-sm);padding:16px;margin-bottom:12px;">
+                                <div style="font-size:13px;font-weight:600;color:var(--text-primary);margin-bottom:10px;">Q${idx+1}: ${q.question}</div>
+                                <div style="background:rgba(99,102,241,0.05);border:1px solid rgba(99,102,241,0.15);border-radius:6px;padding:12px;font-size:13px;color:var(--text-secondary);font-style:italic;">
+                                    <div style="font-size:10px;color:var(--primary);font-weight:700;font-style:normal;margin-bottom:4px;text-transform:uppercase;">Your Response</div>
+                                    ${empAnswer}
+                                </div>
+                                <div style="font-size:11px;color:var(--text-muted);border-top:1px solid var(--border-color);padding-top:8px;margin-top:10px;">
+                                    <span style="font-weight:600;color:var(--warning);">Expected Criteria:</span> ${q.rubric || 'Assessed by evaluator'}
+                                </div>
+                            </div>`;
+                    }
+                });
+            } else {
+                qaHtml = `<div style="color:var(--text-muted);font-style:italic;font-size:13px;text-align:center;padding:20px;">No questions were included in this assignment.</div>`;
+            }
+
+            // AI feedback block
+            let aiBlock = '';
+            if (submission && submission.aiEvaluation) {
+                aiBlock = `
+                    <div style="margin-bottom:24px;background:rgba(99,102,241,0.05);border:1px solid rgba(99,102,241,0.2);padding:16px;border-radius:var(--radius-sm);">
+                        <div style="font-size:13px;font-weight:600;color:var(--primary);display:flex;align-items:center;gap:6px;margin-bottom:8px;">
+                            <i class="fa-solid fa-robot"></i> AI Evaluation Feedback
+                        </div>
+                        <div style="font-size:13px;color:var(--text-secondary);font-style:italic;">"${submission.aiEvaluation.feedback}"</div>
+                        <div style="font-size:11px;color:var(--text-muted);margin-top:6px;">AI Suggested Score: <b style="color:var(--primary);">${submission.aiEvaluation.suggestedScore}%</b></div>
+                    </div>`;
+            }
+
+            mainContainer.innerHTML = `
+                <div class="section-header animate-slide-up">
+                    <div>
+                        <button class="btn btn-secondary btn-sm" id="btn-back-results" style="margin-bottom:12px;">
+                            <i class="fa-solid fa-arrow-left"></i> Back to Tasks
+                        </button>
+                        <h1>${task.title}</h1>
+                        <p style="color:var(--text-secondary);margin-top:4px;max-width:800px;">${task.description}</p>
+                    </div>
+                </div>
+
+                <!-- Score summary -->
+                <div class="panel-card glassmorphic animate-slide-up" style="padding:28px;margin-bottom:24px;max-width:820px;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px;">
+                        <div>
+                            <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">Your Score</div>
+                            <div style="font-size:56px;font-weight:800;color:${scoreColor};font-family:'Outfit',sans-serif;line-height:1;">${scoreNum}%</div>
+                            <div style="font-size:14px;color:${scoreColor};margin-top:8px;font-weight:600;">${scoreLabel}</div>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:10px;align-items:flex-end;">
+                            <div style="display:inline-flex;align-items:center;gap:8px;background:${isApproved ? 'rgba(16,185,129,0.1)' : 'rgba(245,158,11,0.1)'};color:${isApproved ? 'var(--secondary)' : 'var(--warning)'};font-size:12px;font-weight:700;padding:6px 16px;border-radius:20px;border:1px solid ${isApproved ? 'rgba(16,185,129,0.25)' : 'rgba(245,158,11,0.25)'};text-transform:uppercase;letter-spacing:0.5px;">
+                                <i class="fa-solid ${isApproved ? 'fa-circle-check' : 'fa-circle-exclamation'}"></i>
+                                ${isApproved ? 'Approved' : 'Under Review'}
+                            </div>
+                            <div style="font-size:11px;color:var(--text-muted);">Questions: <b>${task.questions ? task.questions.length : 0}</b></div>
+                            <div style="font-size:11px;color:var(--text-muted);">Due: <b>${task.dueDate ? new Date(task.dueDate).toLocaleDateString() : 'N/A'}</b></div>
+                        </div>
+                    </div>
+                    <!-- Score progress bar -->
+                    <div style="margin-top:20px;height:8px;background:rgba(255,255,255,0.06);border-radius:10px;overflow:hidden;">
+                        <div id="score-bar" style="height:100%;width:0%;background:${scoreColor};border-radius:10px;transition:width 1s ease;"></div>
+                    </div>
+                </div>
+
+                ${aiBlock}
+
+                <!-- Q&A Breakdown -->
+                <div style="max-width:820px;" class="animate-slide-up">
+                    <h3 style="font-size:15px;font-weight:600;margin-bottom:16px;">
+                        <i class="fa-solid fa-list-check" style="color:var(--primary);margin-right:8px;"></i>
+                        Question-by-Question Breakdown
+                    </h3>
+                    ${qaHtml}
+                </div>
+            `;
+
+            document.getElementById('btn-back-results').addEventListener('click', () => location.reload());
+
+            // Animate score bar after render
+            setTimeout(() => {
+                const bar = document.getElementById('score-bar');
+                if (bar) bar.style.width = `${scoreNum}%`;
+            }, 100);
+        }
+    </script>
+</body>
+</html>

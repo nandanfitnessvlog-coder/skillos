@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillOS | CHRO Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Icons & Charts -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Style Sheets -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body class="dark-theme">
+
+    <div class="app-container">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <img src="images/logo.svg" alt="SkillOS Logo" class="brand-logo-img">
+            </div>
+            <nav class="sidebar-menu">
+                <a href="chro-dashboard.html" class="menu-item active">
+                    <i class="fa-solid fa-gauge-high"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="chro-analytics.html" class="menu-item">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span>Talent Analytics</span>
+                </a>
+                <a href="chro-add-people.html" class="menu-item">
+                    <i class="fa-solid fa-user-plus"></i>
+                    <span>Add People</span>
+                </a>
+                <a href="chro-directory.html" class="menu-item">
+                    <i class="fa-solid fa-users"></i>
+                    <span>Performance & Directory</span>
+                </a>
+                <a href="chro-assign-task.html" class="menu-item">
+                    <i class="fa-solid fa-tasks"></i>
+                    <span>Assign Tasks</span>
+                </a>
+                <a href="view-employee-skills.html" class="menu-item">
+                    <i class="fa-solid fa-brain"></i>
+                    <span>View Employee Skills</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="avatar avatar-initials" id="user-sidebar-avatar" style="background-color: #8b5cf6;">C</div>
+                    <div class="user-info">
+                        <span class="user-name" id="user-display-email">Loading...</span>
+                        <span class="user-role">CHRO ADMIN</span>
+                    </div>
+                    <button class="logout-btn" id="btn-logout" title="Sign Out">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Content Area -->
+        <div class="content-wrapper">
+            <header class="top-navbar">
+                <div class="search-bar">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" placeholder="Search departments, skill pools, briefs...">
+                </div>
+                <div class="navbar-actions">
+                    <div class="sync-indicator">
+                        <span class="status-dot pulsing" style="background-color: #8b5cf6;"></span>
+                        <span>Enterprise Secure</span>
+                    </div>
+                    <!-- Dynamic currency selector for CHRO -->
+                    <select id="navbar-currency-select" class="custom-input" style="width: auto; background-color: var(--input-bg); border: 1px solid var(--border-color); padding: 4px 8px; font-size: 13px; height: 36px; border-radius: var(--radius-sm); margin-right: 10px;">
+                        <option value="USD">USD (₹)</option>
+                        <option value="INR">INR (₹)</option>
+                        <option value="EUR">EUR (€)</option>
+                        <option value="GBP">GBP (£)</option>
+                    </select>
+                    <button class="icon-btn" id="btn-theme-toggle">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                </div>
+            </header>
+
+            <main class="main-content">
+                <div class="section-header animate-slide-up">
+                    <div>
+                        <span class="text-gradient uppercase tracking-widest font-semibold text-xs">C-Suite Suite</span>
+                        <h1>CHRO Workforce Capability Dashboard</h1>
+                    </div>
+                </div>
+
+                <!-- Metrics Grid -->
+                <div class="metrics-grid animate-slide-up">
+                    <div class="metric-card glassmorphic">
+                        <div class="metric-icon" style="color: #8b5cf6; background: rgba(139,92,246,0.1);"><i class="fa-solid fa-users"></i></div>
+                        <div class="metric-data">
+                            <span class="metric-title">Total Headcount</span>
+                            <h2 class="metric-value" id="stat-total-headcount">0</h2>
+                        </div>
+                    </div>
+                    <div class="metric-card glassmorphic">
+                        <div class="metric-icon" style="color: var(--secondary); background: rgba(16,185,129,0.1);"><i class="fa-solid fa-square-poll-vertical"></i></div>
+                        <div class="metric-data">
+                            <span class="metric-title">Organization Readiness</span>
+                            <h2 class="metric-value" id="stat-org-readiness">0%</h2>
+                        </div>
+                    </div>
+                    <div class="metric-card glassmorphic">
+                        <div class="metric-icon" style="color: var(--warning); background: rgba(245,158,11,0.1);"><i class="fa-solid fa-arrow-trend-up"></i></div>
+                        <div class="metric-data">
+                            <span class="metric-title">Promotion Pipelines</span>
+                            <h2 class="metric-value" id="stat-promo-pipeline">0</h2>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="layout-grid animate-slide-up" style="grid-template-columns: 2fr 1fr;">
+                    
+                    <!-- Left: Succession planning grid -->
+                    <div class="panel-card glassmorphic">
+                        <h3>Succession &amp; Promotion Pipelines (Readiness &ge; 70%)</h3>
+                        <div class="data-table-wrapper">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Employee Name</th>
+                                        <th>Division</th>
+                                        <th>Target Role Target</th>
+                                        <th>Readiness Score</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="succession-table-body">
+                                    <tr>
+                                        <td colspan="4" style="text-align: center; color: var(--text-secondary);">Querying pipeline details...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Right: Skill gaps Heatmap -->
+                    <div class="panel-card glassmorphic">
+                        <h3>Talent Capability Heatmap</h3>
+                        <div style="height: 250px; position: relative;">
+                            <canvas id="chro-heatmap-chart"></canvas>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Executive Upskilling Command Desk -->
+                <div class="layout-grid animate-slide-up" style="grid-template-columns: 1fr 1fr; margin-top: 24px;">
+                    
+                    <!-- Manual Assignment Panel -->
+                    <div class="panel-card glassmorphic">
+                        <h3><i class="fa-solid fa-user-pen" style="color: var(--primary); margin-right: 8px;"></i>Manual Skill Assignment Desk</h3>
+                        <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 20px;">
+                            Select any employee from the corporate registry and assign a learning task/target skill.
+                        </p>
+                        
+                        <div class="form-group" style="margin-bottom: 16px;">
+                            <label for="select-assign-employee" style="font-weight: 500; font-size: 13px;">Target Employee</label>
+                            <select id="select-assign-employee" class="custom-input" style="background-color: var(--input-bg); width: 100%;">
+                                <option value="">Select Employee...</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group" style="margin-bottom: 20px;">
+                            <label for="select-assign-skill" style="font-weight: 500; font-size: 13px;">Skill Target to Learn</label>
+                            <select id="select-assign-skill" class="custom-input" style="background-color: var(--input-bg); width: 100%;">
+                                <option value="">Select Skill...</option>
+                            </select>
+                        </div>
+                        
+                        <button id="btn-manual-assign" class="btn btn-primary" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                            <i class="fa-solid fa-plus"></i> Assign Skill Target
+                        </button>
+                    </div>
+
+                    <!-- AI Recommendation Panel -->
+                    <div class="panel-card glassmorphic" style="display: flex; flex-direction: column;">
+                        <h3><i class="fa-solid fa-robot" style="color: var(--primary); margin-right: 8px;"></i>AI Capability Gap Optimizer</h3>
+                        <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 20px;">
+                            Query Gemini models to inspect department capability gaps and recommend task targets.
+                        </p>
+                        
+                        <div id="ai-recs-container" style="flex: 1; display: flex; flex-direction: column; justify-content: center; min-height: 150px; overflow-y: auto; gap: 10px; max-height: 250px; padding-right: 5px;">
+                            <div style="text-align: center; color: var(--text-muted); padding: 20px;">
+                                <i class="fa-solid fa-microchip" style="font-size: 36px; margin-bottom: 12px; display: block; opacity: 0.6;"></i>
+                                <p>Click the button below to generate strategic skill target suggestions.</p>
+                            </div>
+                        </div>
+                        
+                        <button id="btn-ai-recs" class="btn btn-secondary" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 15px;">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> Generate AI Recommendations
+                        </button>
+                    </div>
+
+                </div>
+            </main>
+        </div>
+
+    </div>
+
+    <!-- Script connection -->
+    <script type="module">
+        import { assignEmployeeSkill, getAISkillRecommendations, saveSystemCurrency } from './js/chro.js';
+        import { drawBarChart } from './js/charts.js';
+        import { computeSkillGap, SKILL_LIBRARY, showToast, getCurrencySymbol } from './js/app.js';
+
+        let heatmapChart = null;
+        let globalEmployees = [];
+        let globalDepartments = [];
+        let currentCurrencySymbol = '₹';
+
+        // Listen for system config updates
+        window.addEventListener('systemConfigUpdated', (e) => {
+            const config = e.detail.config;
+            if (config && config.currency) {
+                currentCurrencySymbol = getCurrencySymbol(config.currency);
+                
+                const selectEl = document.getElementById('navbar-currency-select');
+                if (selectEl) {
+                    selectEl.value = config.currency;
+                }
+            }
+        });
+
+        // Set up listener for currency dropdown change
+        document.getElementById('navbar-currency-select').addEventListener('change', async (e) => {
+            const selectedCurrency = e.target.value;
+            const selectEl = document.getElementById('navbar-currency-select');
+            selectEl.disabled = true;
+            await saveSystemCurrency(selectedCurrency);
+            selectEl.disabled = false;
+        });
+
+        // Populate skills dropdown
+        const skillSelect = document.getElementById('select-assign-skill');
+        if (skillSelect) {
+            const allSkills = Object.values(SKILL_LIBRARY).flat();
+            const uniqueSkills = [...new Set(allSkills)].sort();
+            uniqueSkills.forEach(skill => {
+                const opt = document.createElement('option');
+                opt.value = skill;
+                opt.innerText = skill;
+                skillSelect.appendChild(opt);
+            });
+        }
+
+        window.addEventListener('chroDepartmentsUpdated', (e) => {
+            globalDepartments = e.detail.departments;
+            recalculateChroMetrics();
+        });
+
+        window.addEventListener('chroEmployeesUpdated', (e) => {
+            const employees = e.detail.employees;
+            globalEmployees = employees;
+
+            // Populate employee select
+            const empSelect = document.getElementById('select-assign-employee');
+            if (empSelect) {
+                const currentVal = empSelect.value;
+                empSelect.innerHTML = '<option value="">Select Employee...</option>';
+                employees.forEach(emp => {
+                    const opt = document.createElement('option');
+                    opt.value = emp.uid;
+                    opt.innerText = `${emp.name} (${emp.department ? emp.department.toUpperCase() : 'GENERAL'})`;
+                    empSelect.appendChild(opt);
+                });
+                empSelect.value = currentVal;
+            }
+
+            document.getElementById('stat-total-headcount').innerText = globalEmployees.length;
+            recalculateChroMetrics();
+        });
+
+        function recalculateChroMetrics() {
+            const body = document.getElementById('succession-table-body');
+            if (!body) return;
+            body.innerHTML = '';
+
+            let totalReadiness = 0;
+            let promoPipelineCount = 0;
+
+            const deptEmployees = {};
+            globalDepartments.forEach(d => {
+                deptEmployees[d.id] = [];
+            });
+
+            globalEmployees.forEach(emp => {
+                let readiness = emp.learningProgress || 0;
+                if (emp.targetRole) {
+                    const gaps = computeSkillGap(emp.skills || [], emp.targetRole);
+                    if (gaps) {
+                        readiness = gaps.readiness;
+                    }
+                }
+
+                totalReadiness += readiness;
+                if (readiness >= 70) {
+                    promoPipelineCount++;
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td><strong>${emp.name}</strong><br><span style="font-size:11px;color:var(--text-muted);">${emp.email}</span></td>
+                        <td>${emp.department ? emp.department.toUpperCase() : 'GENERAL'}</td>
+                        <td>${emp.targetRole}</td>
+                        <td><span class="badge" style="background:rgba(16,185,129,0.15); color:var(--secondary);">${readiness}%</span></td>
+                    `;
+                    body.appendChild(tr);
+                }
+
+                const dept = (emp.department || '').toLowerCase();
+                if (deptEmployees[dept]) {
+                    deptEmployees[dept].push(readiness);
+                }
+            });
+
+            if (body.innerHTML === '') {
+                body.innerHTML = '<tr><td colspan="4" style="text-align:center;">No succession candidates meet the criteria.</td></tr>';
+            }
+
+            const avgOrgReadiness = globalEmployees.length > 0 ? Math.round(totalReadiness / globalEmployees.length) : 0;
+            document.getElementById('stat-org-readiness').innerText = `${avgOrgReadiness}%`;
+            document.getElementById('stat-promo-pipeline').innerText = promoPipelineCount;
+
+            // Draw heatmap scores dynamically
+            const labels = globalDepartments.map(d => d.name);
+            const data = globalDepartments.map(d => {
+                const scores = deptEmployees[d.id] || [];
+                return scores.length > 0 ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0;
+            });
+
+            if (heatmapChart) heatmapChart.destroy();
+            if (globalDepartments.length > 0) {
+                heatmapChart = drawBarChart('chro-heatmap-chart', labels, data, 'Competency score %', true);
+            }
+        }
+
+        // Manual Assign
+        document.getElementById('btn-manual-assign').addEventListener('click', async () => {
+            const uid = document.getElementById('select-assign-employee').value;
+            const skill = document.getElementById('select-assign-skill').value;
+            const btn = document.getElementById('btn-manual-assign');
+
+            if (!uid || !skill) {
+                showToast("Please select both an employee and a skill to assign.", "warning");
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Assigning...`;
+            await assignEmployeeSkill(uid, skill);
+            btn.disabled = false;
+            btn.innerHTML = `<i class="fa-solid fa-plus"></i> Assign Skill Target`;
+        });
+
+        // AI Recommendations
+        document.getElementById('btn-ai-recs').addEventListener('click', async () => {
+            const btn = document.getElementById('btn-ai-recs');
+            const container = document.getElementById('ai-recs-container');
+
+            if (globalEmployees.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; color: var(--text-secondary); padding: 20px; width: 100%;">
+                        <i class="fa-solid fa-triangle-exclamation" style="font-size: 24px; color: var(--warning); margin-bottom: 8px; display: block;"></i>
+                        <p style="font-size: 13px;">No employees loaded yet to analyze Gaps.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Generating Recommendations...`;
+            container.innerHTML = `
+                <div style="text-align: center; color: var(--text-muted); padding: 20px;">
+                    <i class="fa-solid fa-spinner fa-spin" style="font-size: 32px; color: var(--primary); margin-bottom: 12px; display: block;"></i>
+                    <p>Gemini is identifying talent gap opportunities...</p>
+                </div>
+            `;
+
+            const recs = await getAISkillRecommendations(globalEmployees);
+            container.innerHTML = '';
+
+            if (!recs || recs.length === 0) {
+                container.innerHTML = `<p style="text-align:center;color:var(--text-secondary);">No upskilling suggestions returned by AI.</p>`;
+            } else {
+                recs.forEach(rec => {
+                    const card = document.createElement('div');
+                    card.style.cssText = `
+                        background: var(--bg-secondary);
+                        padding: 12px;
+                        border-radius: var(--radius-sm);
+                        border: 1px solid var(--border-color);
+                        display: flex;
+                        flex-direction: column;
+                        gap: 8px;
+                    `;
+                    card.innerHTML = `
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap: 8px;">
+                            <div style="font-size: 13px; text-align: left;">
+                                <strong>${rec.name}</strong> ➔ Target Skill: <span class="badge" style="background:rgba(16,185,129,0.15); color:var(--secondary); font-size: 11px; padding: 2px 6px;">${rec.skill}</span>
+                                <p style="font-size:11px; color:var(--text-secondary); margin-top:4px;">${rec.reason}</p>
+                            </div>
+                            <button class="btn btn-primary btn-sm btn-quick-assign" data-uid="${rec.uid}" data-skill="${rec.skill}" style="padding: 4px 8px; font-size:11px; white-space:nowrap; flex-shrink:0;">
+                                <i class="fa-solid fa-plus"></i> Assign
+                            </button>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+
+                // Attach event listeners to quick assign buttons
+                container.querySelectorAll('.btn-quick-assign').forEach(qBtn => {
+                    qBtn.addEventListener('click', async () => {
+                        const uid = qBtn.getAttribute('data-uid');
+                        const skill = qBtn.getAttribute('data-skill');
+                        qBtn.disabled = true;
+                        qBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i>`;
+                        await assignEmployeeSkill(uid, skill);
+                        qBtn.innerHTML = `<i class="fa-solid fa-circle-check"></i> Assigned`;
+                    });
+                });
+            }
+
+            btn.disabled = false;
+            btn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i> Generate AI Recommendations`;
+        });
+    </script>
+</body>
+</html>

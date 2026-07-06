@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillOS | Manage Teams</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Style Sheets -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body class="dark-theme">
+
+    <div class="app-container">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <img src="images/logo.svg" alt="SkillOS Logo" class="brand-logo-img">
+            </div>
+            <nav class="sidebar-menu">
+                <a href="admin-dashboard.html" class="menu-item">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="admin-users.html" class="menu-item">
+                    <i class="fa-solid fa-users-gear"></i>
+                    <span>Manage Users</span>
+                </a>
+                <a href="admin-teams.html" class="menu-item active">
+                    <i class="fa-solid fa-people-group"></i>
+                    <span>Manage Teams</span>
+                </a>
+                <a href="admin-departments.html" class="menu-item">
+                    <i class="fa-solid fa-building-circle-check"></i>
+                    <span>Manage Departments</span>
+                </a>
+                <a href="admin-courses.html" class="menu-item">
+                    <i class="fa-solid fa-book-bookmark"></i>
+                    <span>Manage Courses</span>
+                </a>
+                <a href="admin-add-people.html" class="menu-item">
+                    <i class="fa-solid fa-user-plus"></i>
+                    <span>Add People</span>
+                </a>
+                <a href="admin-directory.html" class="menu-item">
+                    <i class="fa-solid fa-users"></i>
+                    <span>Performance & Directory</span>
+                </a>
+                <a href="admin-assign-task.html" class="menu-item">
+                    <i class="fa-solid fa-tasks"></i>
+                    <span>Assign Tasks</span>
+                </a>
+                <a href="view-employee-skills.html" class="menu-item">
+                    <i class="fa-solid fa-brain"></i>
+                    <span>View Employee Skills</span>
+                </a>
+                <a href="admin-settings.html" class="menu-item">
+                    <i class="fa-solid fa-screwdriver-wrench"></i>
+                    <span>System Settings</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="avatar avatar-initials" id="user-sidebar-avatar" style="background-color: var(--danger);">A</div>
+                    <div class="user-info">
+                        <span class="user-name" id="user-display-email">Loading...</span>
+                        <span class="user-role">ADMINISTRATOR</span>
+                    </div>
+                    <button class="logout-btn" id="btn-logout" title="Sign Out">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Content Area -->
+        <div class="content-wrapper">
+            <header class="top-navbar">
+                <div class="search-bar">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" placeholder="Search teams, leaders, divisions...">
+                </div>
+                <div class="navbar-actions">
+                    <div class="sync-indicator">
+                        <span class="status-dot pulsing" style="background-color: var(--danger);"></span>
+                        <span>Admin Session</span>
+                    </div>
+                    <button class="icon-btn" id="btn-theme-toggle">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                </div>
+            </header>
+
+            <main class="main-content">
+                <div class="section-header animate-slide-up">
+                    <div>
+                        <span class="text-gradient uppercase tracking-widest font-semibold text-xs">Squad Setup</span>
+                        <h1>Manage Teams &amp; Leaders</h1>
+                    </div>
+                </div>
+
+                <div class="layout-grid animate-slide-up" style="grid-template-columns: 1.5fr 1fr; gap: 24px;">
+                    
+                    <!-- Teams Registry Table -->
+                    <div class="panel-card glassmorphic" style="padding: 24px;">
+                        <h3>Active Organization Teams</h3>
+                        <div style="overflow-x: auto; margin-top: 15px;">
+                            <table style="width: 100%; border-collapse: collapse;">
+                                <thead>
+                                    <tr style="border-bottom: 2px solid var(--border-color); text-align: left; font-size: 12px; text-transform: uppercase; color: var(--text-muted);">
+                                        <th style="padding: 10px;">Team Name</th>
+                                        <th style="padding: 10px;">Team Lead / Leader</th>
+                                        <th style="padding: 10px;">Department Link</th>
+                                        <th style="padding: 10px;">Members</th>
+                                        <th style="padding: 10px; text-align: right;">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="teams-table-body">
+                                    <tr>
+                                        <td colspan="5" style="text-align: center; padding: 20px; color: var(--text-secondary);">
+                                            <i class="fa-solid fa-spinner fa-spin" style="margin-right: 6px;"></i>Querying teams database...
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Create Team Panel -->
+                    <div class="panel-card glassmorphic" style="padding: 24px;">
+                        <h3><i class="fa-solid fa-plus-circle" style="color: var(--secondary); margin-right: 8px;"></i>Create New Team</h3>
+                        <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 20px;">
+                            Establish a new squad, assign a leader, and associate it with a corporate division.
+                        </p>
+
+                        <form id="form-create-team" onsubmit="return false;">
+                            <div class="form-group" style="margin-bottom: 16px;">
+                                <label for="team-name" style="font-weight: 500; font-size: 13px; margin-bottom: 6px; display: block;">Team Name</label>
+                                <input type="text" class="custom-input" id="team-name" placeholder="e.g. Frontend Squad" required style="width: 100%; background-color: var(--input-bg);">
+                            </div>
+
+                            <div class="form-group" style="margin-bottom: 16px;">
+                                <label for="team-leader" style="font-weight: 500; font-size: 13px; margin-bottom: 6px; display: block;">Designated Leader / Manager</label>
+                                <select id="team-leader" class="custom-input" required style="width: 100%; background-color: var(--input-bg);">
+                                    <option value="">Select Leader...</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group" style="margin-bottom: 20px;">
+                                <label for="team-dept" style="font-weight: 500; font-size: 13px; margin-bottom: 6px; display: block;">Division / Department</label>
+                                <select id="team-dept" class="custom-input" required style="width: 100%; background-color: var(--input-bg);">
+                                    <option value="">Select Division...</option>
+                                </select>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary" id="btn-create-team-submit" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                                <i class="fa-solid fa-people-group"></i> Create Team
+                            </button>
+                        </form>
+                    </div>
+
+                </div>
+            </main>
+        </div>
+
+    </div>
+
+    <!-- Roster Management Modal -->
+    <div id="roster-modal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); backdrop-filter: blur(8px); z-index: 1000; justify-content: center; align-items: center; transition: opacity 0.25s ease;">
+        <div class="panel-card glassmorphic animate-slide-up" style="width: 500px; max-width: 90%; padding: 24px; display: flex; flex-direction: column; gap: 16px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 id="modal-team-title">Manage Team Roster</h3>
+                <button id="btn-close-modal" style="background: none; border: none; color: var(--text-secondary); font-size: 20px; cursor: pointer;"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <!-- Add Member Form inside Modal -->
+            <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-color); padding: 15px; border-radius: var(--radius-sm);">
+                <span style="font-size: 12px; font-weight: 600; color: var(--secondary); display: block; margin-bottom: 8px;">Add Employee to Team</span>
+                <div style="display: flex; gap: 10px;">
+                    <select id="modal-employee-select" class="custom-input" style="flex: 1; background-color: var(--input-bg); padding: 8px 12px; font-size: 13px;">
+                        <option value="">Select Employee...</option>
+                    </select>
+                    <button id="btn-modal-add-member" class="btn btn-primary" style="padding: 8px 16px; font-size: 13px;">Add</button>
+                </div>
+            </div>
+
+            <!-- Current Members List -->
+            <div>
+                <span style="font-size: 12px; font-weight: 600; color: var(--text-secondary); display: block; margin-bottom: 8px;">Active Members</span>
+                <div id="modal-members-list" style="max-height: 200px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;">
+                    <!-- Rendered dynamically -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script loading -->
+    <script type="module">
+        import { initTheme, toggleTheme, showToast } from './js/app.js';
+        import { logoutSession } from './js/auth.js';
+        import { createTeam, deleteTeam } from './js/admin.js';
+        import { db, auth } from './firebase/firebase-config.js';
+        import { collection, onSnapshot, doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+        let localUsers = [];
+        let localDepts = [];
+        let localTeams = [];
+
+        // Initialize UI theme toggling
+        const themeBtn = document.getElementById('btn-theme-toggle');
+        if (themeBtn) {
+            themeBtn.addEventListener('click', () => toggleTheme(themeBtn));
+        }
+
+        // Initialize logout session hooks
+        const logoutBtn = document.getElementById('btn-logout');
+        if (logoutBtn) {
+            logoutBtn.addEventListener('click', () => logoutSession());
+        }
+
+        // Fetch user profile from Firestore and display name/avatar
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                try {
+                    const docSnap = await getDoc(doc(db, 'users', user.uid));
+                    if (docSnap.exists()) {
+                        const data = docSnap.data();
+                        document.getElementById('user-display-email').innerText = data.name || data.email;
+                        const avatarEl = document.getElementById('user-sidebar-avatar');
+                        if (avatarEl) {
+                            avatarEl.style.backgroundColor = data.avatarColor || '#ef4444';
+                            avatarEl.innerText = (data.name || 'A').charAt(0).toUpperCase();
+                        }
+                    }
+                } catch (err) {
+                    console.warn("Failed loading user profile:", err);
+                }
+            }
+        });
+
+        // Real-time query listeners
+        onSnapshot(collection(db, 'users'), (snapshot) => {
+            localUsers = [];
+            snapshot.forEach(docSnap => {
+                localUsers.push(docSnap.data());
+            });
+            populateLeaderDropdown();
+            renderTeamsList();
+        });
+
+        onSnapshot(collection(db, 'departments'), (snapshot) => {
+            localDepts = [];
+            localTeams = [];
+            snapshot.forEach(docSnap => {
+                const data = docSnap.data();
+                const item = { id: docSnap.id, ...data };
+                if (data.isTeam) {
+                    localTeams.push(item);
+                } else {
+                    localDepts.push(item);
+                }
+            });
+            populateDeptDropdown();
+            renderTeamsList();
+        });
+
+        function populateLeaderDropdown() {
+            const select = document.getElementById('team-leader');
+            if (!select) return;
+            select.innerHTML = '<option value="">Select Leader...</option>';
+            
+            // Allow any Team Lead, Manager, or Admin to lead
+            const leads = localUsers.filter(u => ['teamlead', 'manager', 'admin', 'chro'].includes(u.role));
+            leads.forEach(l => {
+                const opt = document.createElement('option');
+                opt.value = l.uid;
+                opt.innerText = `${l.name} (${l.role.toUpperCase()})`;
+                select.appendChild(opt);
+            });
+        }
+
+        function populateDeptDropdown() {
+            const select = document.getElementById('team-dept');
+            if (!select) return;
+            select.innerHTML = '<option value="">Select Division...</option>';
+            localDepts.forEach(d => {
+                const opt = document.createElement('option');
+                opt.value = d.id;
+                opt.innerText = d.name;
+                select.appendChild(opt);
+            });
+        }
+
+        let activeModalTeamId = null;
+
+        function renderTeamsList() {
+            const tbody = document.getElementById('teams-table-body');
+            if (!tbody) return;
+
+            if (localTeams.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" style="text-align: center; padding: 20px; color: var(--text-muted);">
+                            No active organization teams created yet.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = '';
+            localTeams.forEach(t => {
+                const leader = localUsers.find(u => u.uid === t.leaderId);
+                const dept = localDepts.find(d => d.id === t.department);
+                const members = localUsers.filter(u => u.role === 'employee' && u.department === t.id);
+
+                const tr = document.createElement('tr');
+                tr.style.borderBottom = '1px solid var(--border-color)';
+                tr.innerHTML = `
+                    <td style="padding: 12px 10px; font-weight: 600; color: var(--text-primary);">${t.name}</td>
+                    <td style="padding: 12px 10px; color: var(--text-secondary);">${leader ? leader.name : 'Unassigned'}</td>
+                    <td style="padding: 12px 10px; color: var(--text-secondary); text-transform: capitalize;">${dept ? dept.name : t.department || 'General'}</td>
+                    <td style="padding: 12px 10px;">
+                        <span class="badge" style="background: rgba(59,130,246,0.1); color: #60a5fa; font-size: 11px;">${members.length} Members</span>
+                    </td>
+                    <td style="padding: 12px 10px; text-align: right;">
+                        <div style="display: flex; gap: 8px; justify-content: flex-end;">
+                            <button class="btn btn-secondary btn-sm btn-manage-roster" data-id="${t.id}" style="padding: 4px 8px; font-size: 11px;">
+                                <i class="fa-solid fa-users"></i> Roster
+                            </button>
+                            <button class="btn btn-danger btn-sm btn-delete-team" data-id="${t.id}" style="padding: 4px 8px; font-size: 11px;">
+                                <i class="fa-solid fa-trash"></i> Delete
+                            </button>
+                        </div>
+                    </td>
+                `;
+
+                tr.querySelector('.btn-delete-team').addEventListener('click', async () => {
+                    if (confirm(`Are you sure you want to delete the team: ${t.name}?`)) {
+                        const btn = tr.querySelector('.btn-delete-team');
+                        btn.disabled = true;
+                        btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i>`;
+                        await deleteTeam(t.id);
+                    }
+                });
+
+                tr.querySelector('.btn-manage-roster').addEventListener('click', () => {
+                    openRosterModal(t);
+                });
+
+                tbody.appendChild(tr);
+            });
+
+            // Re-render modal if open to keep counts fresh
+            if (activeModalTeamId) {
+                const currentTeam = localTeams.find(t => t.id === activeModalTeamId);
+                if (currentTeam) {
+                    updateRosterModalContent(currentTeam);
+                } else {
+                    closeRosterModal();
+                }
+            }
+        }
+
+        // Roster Modal Logic
+        const rosterModal = document.getElementById('roster-modal');
+        const btnCloseModal = document.getElementById('btn-close-modal');
+        const modalSelect = document.getElementById('modal-employee-select');
+        const modalMembersList = document.getElementById('modal-members-list');
+        const btnModalAdd = document.getElementById('btn-modal-add-member');
+
+        btnCloseModal.addEventListener('click', () => closeRosterModal());
+
+        function openRosterModal(team) {
+            activeModalTeamId = team.id;
+            document.getElementById('modal-team-title').innerText = `Manage Roster: ${team.name}`;
+            rosterModal.style.display = 'flex';
+            updateRosterModalContent(team);
+        }
+
+        function closeRosterModal() {
+            activeModalTeamId = null;
+            rosterModal.style.display = 'none';
+        }
+
+        function updateRosterModalContent(team) {
+            // Render active members
+            const members = localUsers.filter(u => u.role === 'employee' && u.department === team.id);
+            modalMembersList.innerHTML = '';
+            
+            if (members.length === 0) {
+                modalMembersList.innerHTML = '<div style="font-size: 12px; color: var(--text-muted); text-align: center; padding: 10px;">No employees assigned to this team squad yet.</div>';
+            } else {
+                members.forEach(m => {
+                    const row = document.createElement('div');
+                    row.style.cssText = 'display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.02); border:1px solid var(--border-color); padding:8px 12px; border-radius:var(--radius-sm);';
+                    row.innerHTML = `
+                        <div style="font-size: 13px; font-weight: 500;">${m.name} <span style="font-size: 10px; color: var(--text-muted); margin-left: 4px;">(${m.email})</span></div>
+                        <button class="btn btn-danger btn-sm btn-modal-remove" data-uid="${m.uid}" style="padding: 2px 6px; font-size: 10px;"><i class="fa-solid fa-user-minus"></i> Remove</button>
+                    `;
+                    row.querySelector('.btn-modal-remove').addEventListener('click', async () => {
+                        const btn = row.querySelector('.btn-modal-remove');
+                        btn.disabled = true;
+                        btn.innerHTML = '...';
+                        try {
+                            const userRef = doc(db, 'users', m.uid);
+                            await updateDoc(userRef, {
+                                department: 'general',
+                                managerId: ''
+                            });
+                            showToast(`Removed ${m.name} from team.`, 'success');
+                        } catch (e) {
+                            showToast("Failed to remove member: " + e.message, 'error');
+                        }
+                    });
+                    modalMembersList.appendChild(row);
+                });
+            }
+
+            // Populate employee select dropdown with candidates not on this team
+            modalSelect.innerHTML = '<option value="">Select Employee...</option>';
+            const candidates = localUsers.filter(u => u.role === 'employee' && u.department !== team.id);
+            candidates.forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c.uid;
+                opt.innerText = `${c.name} (${c.email})`;
+                modalSelect.appendChild(opt);
+            });
+        }
+
+        // Modal Add Member Click Handler
+        btnModalAdd.addEventListener('click', async () => {
+            const employeeUid = modalSelect.value;
+            if (!employeeUid) {
+                showToast("Please select an employee to add.", "warning");
+                return;
+            }
+            if (!activeModalTeamId) return;
+
+            const team = localTeams.find(t => t.id === activeModalTeamId);
+            if (!team) return;
+
+            btnModalAdd.disabled = true;
+            btnModalAdd.innerText = 'Adding...';
+
+            try {
+                const userRef = doc(db, 'users', employeeUid);
+                await updateDoc(userRef, {
+                    department: team.id,
+                    managerId: team.leaderId || ''
+                });
+                showToast("Employee added to team successfully.", "success");
+            } catch (e) {
+                showToast("Failed to add employee: " + e.message, "error");
+            } finally {
+                btnModalAdd.disabled = false;
+                btnModalAdd.innerText = 'Add';
+            }
+        });
+
+        // Form submission
+        document.getElementById('form-create-team').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('team-name').value;
+            const leaderId = document.getElementById('team-leader').value;
+            const dept = document.getElementById('team-dept').value;
+
+            const btn = document.getElementById('btn-create-team-submit');
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Creating...`;
+
+            await createTeam(name, leaderId, dept);
+
+            document.getElementById('form-create-team').reset();
+            btn.disabled = false;
+            btn.innerHTML = `<i class="fa-solid fa-people-group"></i> Create Team`;
+        });
+    </script>
+</body>
+</html>

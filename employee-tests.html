@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillOS | Assessments Room</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Style Sheets -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <style>
+        .quiz-option {
+            padding: 14px 20px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+            background: var(--input-bg);
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .quiz-option:hover, .quiz-option.selected {
+            border-color: var(--primary);
+            background: rgba(99,102,241,0.05);
+        }
+        .quiz-option input {
+            cursor: pointer;
+        }
+        .tests-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body class="dark-theme">
+
+    <div class="app-container">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <img src="images/logo.svg" alt="SkillOS Logo" class="brand-logo-img">
+            </div>
+            <nav class="sidebar-menu">
+                <a href="employee-dashboard.html" class="menu-item">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="employee-profile.html" class="menu-item">
+                    <i class="fa-solid fa-circle-user"></i>
+                    <span>My Profile</span>
+                </a>
+                <a href="employee-career-path.html" class="menu-item">
+                    <i class="fa-solid fa-route"></i>
+                    <span>Career Path</span>
+                </a>
+                <a href="employee-learning.html" class="menu-item">
+                    <i class="fa-solid fa-book-open"></i>
+                    <span>Learning Modules</span>
+                </a>
+                <a href="employee-ai-coach.html" class="menu-item">
+                    <i class="fa-solid fa-robot"></i>
+                    <span>AI Learning Coach</span>
+                </a>
+                <a href="employee-tasks.html" class="menu-item">
+                    <i class="fa-solid fa-clipboard-list"></i>
+                    <span>Assigned Tasks</span>
+                </a>
+                <a href="employee-tests.html" class="menu-item active">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                    <span>Tests &amp; Quizzes</span>
+                </a>
+                <a href="employee-certificates.html" class="menu-item">
+                    <i class="fa-solid fa-award"></i>
+                    <span>Certifications</span>
+                </a>
+                <a href="employee-progress.html" class="menu-item">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span>Learning Progress</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="avatar avatar-initials" id="user-sidebar-avatar">U</div>
+                    <div class="user-info">
+                        <span class="user-name" id="user-display-email">Loading...</span>
+                        <span class="user-role" id="user-display-role">EMPLOYEE</span>
+                    </div>
+                    <button class="logout-btn" id="btn-logout" title="Sign Out">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Content Area -->
+        <div class="content-wrapper">
+            <header class="top-navbar">
+                <div class="search-bar">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" placeholder="Search tasks, roadmaps, tutorials...">
+                </div>
+                <div class="navbar-actions">
+                    <div class="sync-indicator">
+                        <span class="status-dot pulsing"></span>
+                        <span>Synced</span>
+                    </div>
+                    <button class="icon-btn" id="btn-theme-toggle">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                </div>
+            </header>
+
+            <main class="main-content" id="main-tests-wrapper">
+                <div class="section-header animate-slide-up">
+                    <div>
+                        <span class="text-gradient uppercase tracking-widest font-semibold text-xs">Evaluations</span>
+                        <h1>Competency Assessments &amp; Quizzes</h1>
+                    </div>
+                </div>
+
+                <!-- Cards grid showing module status and quiz launch triggers -->
+                <div class="tests-grid animate-slide-up" id="modules-tests-container">
+                    <p style="color: var(--text-secondary);">Syncing module statuses...</p>
+                </div>
+            </main>
+        </div>
+
+    </div>
+
+    <!-- Script connection -->
+    <script type="module">
+        import { getProgressLogs, saveModuleProgress, issueCertificate } from './js/employee.js';
+        import { showToast } from './js/app.js';
+
+        let globalUser = null;
+        let globalRoadmap = null;
+        let completedTopics = [];
+        let quizScores = {};
+
+        // Active runner status
+        let activeQuizModuleIdx = null;
+        let activeQuizQuestions = [];
+        let currentQuestionIdx = 0;
+        let chosenAnswers = [];
+
+        window.addEventListener('profileSynced', async (e) => {
+            globalUser = e.detail.user;
+            globalRoadmap = e.detail.roadmap;
+
+            // Load progress logs
+            const progress = await getProgressLogs();
+            completedTopics = progress?.completedTopics || [];
+            quizScores = progress?.quizScores || {};
+
+            if (globalRoadmap) {
+                renderQuizzesList();
+            } else {
+                document.getElementById('modules-tests-container').innerHTML = `
+                    <div style="text-align: center; color: var(--text-secondary); padding: 40px;">
+                        <i class="fa-solid fa-map-location-dot" style="font-size: 36px; color: var(--text-muted); margin-bottom: 12px; display: block;"></i>
+                        No active upskilling roadmap found. <br>
+                        Please select your target role in the <a href="employee-career-path.html" style="color: var(--primary); font-weight:600; text-decoration: underline;">Career Path</a> tab first to unlock competency assessments.
+                    </div>
+                `;
+            }
+        });
+
+        function renderQuizzesList() {
+            const container = document.getElementById('modules-tests-container');
+            container.innerHTML = '';
+
+            globalRoadmap.modules.forEach((mod, mIdx) => {
+                const card = document.createElement('div');
+                card.className = 'panel-card glassmorphic';
+                
+                // Determine if all topics for this module are complete
+                const modTopicsIds = mod.topics.map((_, tIdx) => `${mIdx}_${tIdx}`);
+                const isAllTopicsComplete = modTopicsIds.every(id => completedTopics.includes(id));
+                const existingScore = quizScores[`mod_${mIdx}`];
+
+                let statusHtml = '';
+                let actionBtnHtml = '';
+
+                if (existingScore !== undefined) {
+                    statusHtml = `<span class="badge" style="background: rgba(16,185,129,0.15); color: var(--secondary);">Completed (${existingScore}%)</span>`;
+                    actionBtnHtml = `<button class="btn btn-secondary" style="width: 100%;" disabled><i class="fa-solid fa-check"></i> Passed</button>`;
+                } else if (isAllTopicsComplete) {
+                    statusHtml = `<span class="badge" style="background: rgba(59,130,246,0.15); color: var(--info);">Ready to Take</span>`;
+                    actionBtnHtml = `<button class="btn btn-primary btn-start-quiz" data-idx="${mIdx}" style="width: 100%;"><i class="fa-solid fa-play"></i> Start Quiz</button>`;
+                } else {
+                    statusHtml = `<span class="badge" style="background: rgba(107,114,128,0.15); color: var(--text-muted);">Locked</span>`;
+                    actionBtnHtml = `<button class="btn btn-secondary" style="width: 100%; cursor: not-allowed;" disabled><i class="fa-solid fa-lock"></i> Complete study topics</button>`;
+                }
+
+                card.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px;">
+                        <div>
+                            <h4 style="font-size: 16px; font-weight: 600;">${mod.moduleName}</h4>
+                            <span style="font-size: 12px; color: var(--text-secondary);">${mod.topics.length} study topics</span>
+                        </div>
+                        ${statusHtml}
+                    </div>
+                    <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 20px;">Required score to pass: 70%</p>
+                    ${actionBtnHtml}
+                `;
+
+                // bind action triggers
+                const startBtn = card.querySelector('.btn-start-quiz');
+                if (startBtn) {
+                    startBtn.addEventListener('click', () => launchQuiz(mIdx));
+                }
+
+                container.appendChild(card);
+            });
+
+            // Unlock final accreditation if all quizzes are passed
+            const totalModules = globalRoadmap.modules.length;
+            const passedCount = Object.keys(quizScores).filter(k => k.startsWith('mod_') && quizScores[k] >= 70).length;
+
+            if (passedCount === totalModules) {
+                renderFinalCertificateUnlockCard();
+            }
+        }
+
+        function renderFinalCertificateUnlockCard() {
+            const container = document.getElementById('modules-tests-container');
+            const card = document.createElement('div');
+            card.className = 'panel-card glassmorphic';
+            card.style.border = '2px solid var(--secondary)';
+            card.innerHTML = `
+                <div style="display: flex; gap: 14px; margin-bottom: 14px; align-items: center;">
+                    <i class="fa-solid fa-award" style="font-size: 32px; color: var(--secondary);"></i>
+                    <div>
+                        <h4 style="font-size: 16px;">Final Career Certification</h4>
+                        <span style="font-size: 12px; color: var(--text-muted);">Earn official accreditation for: ${globalRoadmap.targetRole}</span>
+                    </div>
+                </div>
+                <button class="btn btn-primary" id="btn-claim-cert" style="background: var(--secondary-gradient); width: 100%;">
+                    Claim Certification Document
+                </button>
+            `;
+            container.appendChild(card);
+
+            document.getElementById('btn-claim-cert').addEventListener('click', async () => {
+                const btn = document.getElementById('btn-claim-cert');
+                btn.disabled = true;
+                btn.innerText = "Issuing Certification...";
+                
+                await issueCertificate(globalRoadmap.targetRole);
+                btn.innerText = "Accredited";
+                showToast("Accreditation saved to your Certifications gallery!", "success");
+                
+                setTimeout(() => {
+                    window.location.href = 'employee-certificates.html';
+                }, 1000);
+            });
+        }
+
+        function launchQuiz(mIdx) {
+            activeQuizModuleIdx = mIdx;
+            const mod = globalRoadmap.modules[mIdx];
+            activeQuizQuestions = mod.quiz || [];
+            currentQuestionIdx = 0;
+            chosenAnswers = [];
+
+            if (activeQuizQuestions.length === 0) {
+                showToast("No quiz questions loaded for this module.", "warning");
+                return;
+            }
+
+            renderActiveQuestion();
+        }
+
+        function renderActiveQuestion() {
+            const q = activeQuizQuestions[currentQuestionIdx];
+            const contentBox = document.getElementById('main-tests-wrapper');
+            contentBox.innerHTML = `
+                <div class="section-header animate-slide-up">
+                    <div>
+                        <span class="text-gradient uppercase tracking-widest font-semibold text-xs">Assessment Portal</span>
+                        <h1>${globalRoadmap.modules[activeQuizModuleIdx].moduleName} Quiz</h1>
+                    </div>
+                    <button class="btn btn-secondary" id="btn-quit-quiz">Quit Quiz</button>
+                </div>
+
+                <div class="panel-card glassmorphic animate-slide-up" style="max-width: 600px; margin: 30px auto 0; padding: 35px;">
+                    <div style="display:flex; justify-content: space-between; font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">
+                        <span>Question ${currentQuestionIdx + 1} of ${activeQuizQuestions.length}</span>
+                        <span>Required to pass: 70%</span>
+                    </div>
+
+                    <h3 style="font-size: 18px; margin-bottom: 24px;">${q.question}</h3>
+                    
+                    <div id="quiz-options-box">
+                        ${q.options.map((opt, oIdx) => `
+                            <div class="quiz-option" data-idx="${oIdx}">
+                                <input type="radio" name="options-group" id="opt_${oIdx}" value="${oIdx}">
+                                <label for="opt_${oIdx}" style="cursor: pointer; width: 100%;">${opt}</label>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <button class="btn btn-primary" id="btn-next-question" style="width: 100%; margin-top: 15px;" disabled>
+                        ${currentQuestionIdx === activeQuizQuestions.length - 1 ? 'Submit Answers' : 'Next Question'}
+                    </button>
+                </div>
+            `;
+
+            // Back action
+            document.getElementById('btn-quit-quiz').addEventListener('click', () => {
+                location.reload();
+            });
+
+            // option clicks
+            const options = document.querySelectorAll('.quiz-option');
+            options.forEach(opt => {
+                opt.addEventListener('click', () => {
+                    options.forEach(el => el.classList.remove('selected'));
+                    opt.classList.add('selected');
+                    opt.querySelector('input').checked = true;
+                    document.getElementById('btn-next-question').removeAttribute('disabled');
+                });
+            });
+
+            // next/submit actions
+            document.getElementById('btn-next-question').addEventListener('click', () => {
+                const selected = parseInt(document.querySelector('input[name="options-group"]:checked').value);
+                chosenAnswers.push(selected);
+
+                if (currentQuestionIdx < activeQuizQuestions.length - 1) {
+                    currentQuestionIdx++;
+                    renderActiveQuestion();
+                } else {
+                    evaluateQuizResults();
+                }
+            });
+        }
+
+        async function evaluateQuizResults() {
+            let correctCount = 0;
+            activeQuizQuestions.forEach((q, idx) => {
+                if (chosenAnswers[idx] === q.answer) {
+                    correctCount++;
+                }
+            });
+
+            const score = Math.round((correctCount / activeQuizQuestions.length) * 100);
+            const passed = score >= 70;
+
+            const contentBox = document.getElementById('main-tests-wrapper');
+            contentBox.innerHTML = `
+                <div class="panel-card glassmorphic animate-slide-up" style="max-width: 500px; margin: 80px auto; padding: 40px; text-align: center;">
+                    <i class="fa-solid ${passed ? 'fa-circle-check text-gradient-secondary' : 'fa-circle-xmark'}" style="font-size: 56px; color: ${passed ? '' : 'var(--danger)'}; margin-bottom: 20px;"></i>
+                    <h2>${passed ? 'Congratulations, you passed!' : 'Assesment Incomplete'}</h2>
+                    <h1 style="font-size: 48px; margin: 15px 0;">${score}%</h1>
+                    <p style="color: var(--text-secondary); margin-bottom: 24px;">
+                        ${passed ? `You successfully verified competency in this module.` : `You need a score of 70% or higher to pass. Please review the lessons and try again.`}
+                    </p>
+                    <button class="btn btn-primary" id="btn-finish-quiz" style="width: 100%;">
+                        Return to Dashboard
+                    </button>
+                </div>
+            `;
+
+            // If passed, write to Firestore
+            if (passed) {
+                quizScores[`mod_${activeQuizModuleIdx}`] = score;
+                await saveModuleProgress({
+                    quizScores: quizScores
+                });
+            }
+
+            document.getElementById('btn-finish-quiz').addEventListener('click', () => {
+                location.reload();
+            });
+        }
+    </script>
+</body>
+</html>

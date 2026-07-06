@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Select your workspace portal to enter the SkillOS platform.">
+    <title>SkillOS | Portal Hub — Choose Your Workspace</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Style Sheets -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/portal.css">
+    <style>
+        .icon-sphere {
+            position: relative !important;
+        }
+        .portal-count-badge {
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            background: var(--primary-gradient);
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: var(--radius-full);
+            box-shadow: 0 4px 10px rgba(16, 185, 129, 0.25);
+            border: 2px solid var(--bg-primary);
+            min-width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+            font-family: var(--font-primary);
+            transition: all 0.3s ease;
+        }
+    </style>
+</head>
+<body class="dark-theme">
+
+    <!-- Background decorative glows -->
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+
+    <div class="portal-container">
+        
+        <!-- Brand watermark -->
+        <a href="index.html" class="brand" style="margin-bottom: 24px; display: flex; align-items: center; justify-content: center;">
+            <img src="images/logo.svg" alt="SkillOS Logo" class="brand-logo-img" style="height: 48px;">
+        </a>
+
+        <div class="portal-title-wrapper animate-slide-up">
+            <h1>Enterprise Workspace Portals</h1>
+            <p>Select your assigned organizational workspace to log in or create an account.</p>
+        </div>
+
+        <!-- 6 Card Portal Hub Grid -->
+        <div class="portal-grid animate-slide-up">
+            
+            <!-- Card 1: Employee Portal -->
+            <div class="portal-card glassmorphic">
+                <div class="icon-sphere">
+                    <i class="fa-solid fa-user-graduate"></i>
+                    <span class="portal-count-badge" id="count-employee">0</span>
+                </div>
+                <h3>Employee Portal</h3>
+                <p>Track skill gaps, generate custom AI roadmaps, learn target competencies, take tests, and request certifications.</p>
+                <a href="employee-login.html" class="btn btn-primary">Enter Portal</a>
+            </div>
+
+            <!-- Card 2: L&D Portal -->
+            <div class="portal-card glassmorphic">
+                <div class="icon-sphere" style="color: var(--primary); background: rgba(16, 185, 129, 0.08); border-color: rgba(16, 185, 129, 0.15);">
+                    <i class="fa-solid fa-chalkboard-user"></i>
+                    <span class="portal-count-badge" id="count-ld">0</span>
+                </div>
+                <h3>L&D Portal</h3>
+                <p>Assign learning paths, upload training documents/videos, build interactive quizzes, and review certificate approvals.</p>
+                <a href="ld-login.html" class="btn btn-secondary">Enter Portal</a>
+            </div>
+
+            <!-- Card 3: Team Lead Portal -->
+            <div class="portal-card glassmorphic">
+                <div class="icon-sphere" style="color: var(--secondary); background: rgba(5, 150, 105, 0.08); border-color: rgba(5, 150, 105, 0.15);">
+                    <i class="fa-solid fa-people-group"></i>
+                    <span class="portal-count-badge" id="count-teamlead">0</span>
+                </div>
+                <h3>Team Lead Portal</h3>
+                <p>View team capabilities, assign skill targets, track progress milestones, and approve competency assessments.</p>
+                <a href="teamlead-login.html" class="btn btn-secondary">Enter Portal</a>
+            </div>
+
+            <!-- Card 4: Admin Portal -->
+            <div class="portal-card glassmorphic">
+                <div class="icon-sphere" style="color: var(--danger); background: rgba(6, 78, 59, 0.08); border-color: rgba(6, 78, 59, 0.15);">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span class="portal-count-badge" id="count-admin">0</span>
+                </div>
+                <h3>Admin Portal</h3>
+                <p>Manage users, config departments, regulate roles, assign permissions, and adjust platform configurations.</p>
+                <a href="admin-login.html" class="btn btn-secondary">Enter Portal</a>
+            </div>
+
+            <!-- Card 5: CHRO Portal -->
+            <div class="portal-card glassmorphic">
+                <div class="icon-sphere" style="color: var(--warning); background: rgba(52, 211, 153, 0.08); border-color: rgba(52, 211, 153, 0.15);">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span class="portal-count-badge" id="count-chro">0</span>
+                </div>
+                <h3>CHRO Portal</h3>
+                <p>Review org-wide capability indexes, succession pathways, training ROI calculations, and talent heatmaps.</p>
+                <a href="chro-login.html" class="btn btn-secondary">Enter Portal</a>
+            </div>
+
+            <!-- Card 6: CEO / Founder Portal -->
+            <div class="portal-card glassmorphic">
+                <div class="icon-sphere" style="color: var(--info); background: rgba(110, 231, 183, 0.08); border-color: rgba(110, 231, 183, 0.15);">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span class="portal-count-badge" id="count-ceo">0</span>
+                </div>
+                <h3>CEO / Founder Portal</h3>
+                <p>Assess future workforce readiness, review hiring vs upskilling budgets, and read strategic AI organization briefs.</p>
+                <a href="ceo-login.html" class="btn btn-secondary">Enter Portal</a>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Scripts -->
+    <script type="module">
+        import { initTheme } from './js/app.js';
+        import { db } from './firebase/firebase-config.js';
+        import { collection, query, where, getCountFromServer } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        initTheme();
+
+        async function updatePortalCounts() {
+            const roles = ['employee', 'ld', 'teamlead', 'admin', 'chro', 'ceo'];
+            
+            for (const role of roles) {
+                try {
+                    let count = 0;
+                    if (role === 'teamlead') {
+                        // Count both teamlead and manager
+                        const q1 = query(collection(db, 'users'), where('role', '==', 'teamlead'));
+                        const q2 = query(collection(db, 'users'), where('role', '==', 'manager'));
+                        const [snap1, snap2] = await Promise.all([
+                            getCountFromServer(q1),
+                            getCountFromServer(q2)
+                        ]);
+                        count = snap1.data().count + snap2.data().count;
+                    } else {
+                        const q = query(collection(db, 'users'), where('role', '==', role));
+                        const snapshot = await getCountFromServer(q);
+                        count = snapshot.data().count;
+                    }
+
+                    const el = document.getElementById(`count-${role}`);
+                    if (el) {
+                        animateCount(el, 0, count);
+                    }
+                } catch (err) {
+                    console.error(`Failed to fetch count for role ${role}:`, err);
+                }
+            }
+        }
+
+        function animateCount(element, start, end) {
+            if (start === end) {
+                element.innerText = end;
+                return;
+            }
+            let current = start;
+            const range = end - start;
+            const duration = 600; // ms
+            const stepTime = Math.max(Math.floor(duration / Math.abs(range)), 15);
+            const increment = end > start ? 1 : -1;
+            
+            const timer = setInterval(() => {
+                current += increment;
+                element.innerText = current;
+                if (current === end) {
+                    clearInterval(timer);
+                }
+            }, stepTime);
+        }
+
+        // Run on load
+        updatePortalCounts();
+    </script>
+</body>
+</html>

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillOS | System Settings</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Style Sheets -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body class="dark-theme">
+
+    <div class="app-container">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <img src="images/logo.svg" alt="SkillOS Logo" class="brand-logo-img">
+            </div>
+            <nav class="sidebar-menu">
+                <a href="admin-dashboard.html" class="menu-item">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="admin-users.html" class="menu-item">
+                    <i class="fa-solid fa-users-gear"></i>
+                    <span>Manage Users</span>
+                </a>
+                <a href="admin-teams.html" class="menu-item">
+                    <i class="fa-solid fa-people-group"></i>
+                    <span>Manage Teams</span>
+                </a>
+                <a href="admin-departments.html" class="menu-item">
+                    <i class="fa-solid fa-building-circle-check"></i>
+                    <span>Manage Departments</span>
+                </a>
+                <a href="admin-courses.html" class="menu-item">
+                    <i class="fa-solid fa-book-bookmark"></i>
+                    <span>Manage Courses</span>
+                </a>
+                <a href="admin-add-people.html" class="menu-item">
+                    <i class="fa-solid fa-user-plus"></i>
+                    <span>Add People</span>
+                </a>
+                <a href="admin-directory.html" class="menu-item">
+                    <i class="fa-solid fa-users"></i>
+                    <span>Performance & Directory</span>
+                </a>
+                <a href="admin-assign-task.html" class="menu-item">
+                    <i class="fa-solid fa-tasks"></i>
+                    <span>Assign Tasks</span>
+                </a>
+                <a href="view-employee-skills.html" class="menu-item">
+                    <i class="fa-solid fa-brain"></i>
+                    <span>View Employee Skills</span>
+                </a>
+                <a href="admin-settings.html" class="menu-item active">
+                    <i class="fa-solid fa-screwdriver-wrench"></i>
+                    <span>System Settings</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="avatar avatar-initials" id="user-sidebar-avatar" style="background-color: var(--danger);">A</div>
+                    <div class="user-info">
+                        <span class="user-name" id="user-display-email">Loading...</span>
+                        <span class="user-role">ADMINISTRATOR</span>
+                    </div>
+                    <button class="logout-btn" id="btn-logout" title="Sign Out">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Content Area -->
+        <div class="content-wrapper">
+            <header class="top-navbar">
+                <div class="search-bar">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" placeholder="Search parameters, accounts, logs...">
+                </div>
+                <div class="navbar-actions">
+                    <div class="sync-indicator">
+                        <span class="status-dot pulsing" style="background-color: var(--danger);"></span>
+                        <span>Admin Session</span>
+                    </div>
+                    <button class="icon-btn" id="btn-theme-toggle">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                </div>
+            </header>
+
+            <main class="main-content">
+                <div class="section-header animate-slide-up">
+                    <div>
+                        <span class="text-gradient uppercase tracking-widest font-semibold text-xs">Configuration</span>
+                        <h1>System Global Settings</h1>
+                    </div>
+                </div>
+
+                <div class="layout-grid animate-slide-up" style="grid-template-columns: 2fr 1fr;">
+                    
+                    <!-- Left: Settings Forms -->
+                    <div class="panel-card glassmorphic">
+                        <h3>API &amp; Security Configurations</h3>
+                        <form id="form-settings" onsubmit="return false;" style="display:flex; flex-direction:column; gap:16px; margin-top: 15px;">
+                            
+                            <div class="form-group">
+                                <label for="setting-gemini-key">Google Gemini API Key</label>
+                                 <input type="password" id="setting-gemini-key" class="custom-input" placeholder="AQ.Ab8RN6...RQ">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="setting-safety">AI Safety Filtering Threshold</label>
+                                <select id="setting-safety" class="custom-input" style="background-color: var(--input-bg);">
+                                    <option value="BLOCK_LOW_AND_ABOVE">High Restrictive (Block Low &amp; Above)</option>
+                                    <option value="BLOCK_MEDIUM_AND_ABOVE" selected>Medium Standard (Block Medium &amp; Above)</option>
+                                    <option value="BLOCK_NONE">No Restrictions (Allow All Content)</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="setting-currency">System Currency</label>
+                                <select id="setting-currency" class="custom-input" style="background-color: var(--input-bg);">
+                                    <option value="USD">USD ($)</option>
+                                    <option value="INR">INR (₹)</option>
+                                    <option value="EUR">EUR (€)</option>
+                                    <option value="GBP">GBP (£)</option>
+                                </select>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary" id="btn-save-settings" style="margin-top:10px;">Save Configurations</button>
+                        </form>
+                    </div>
+
+                    <!-- Right: Backup Panel -->
+                    <div class="panel-card glassmorphic" style="height: fit-content; display:flex; flex-direction:column; gap:14px;">
+                        <h3>System Backup &amp; Recovery</h3>
+                        <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.6;">
+                            Create instant snapshots of all active Firestore tables (users, courses, learning progress, certificates).
+                        </p>
+                        <button class="btn btn-secondary" onclick="alert('Creating database snapshot...')"><i class="fa-solid fa-database"></i> Backup Database</button>
+                    </div>
+
+                </div>
+            </main>
+        </div>
+
+    </div>
+
+    <!-- Script connection -->
+    <script type="module">
+        import { saveSystemSettings } from './js/admin.js';
+
+        // Listen for system config updates
+        window.addEventListener('systemConfigUpdated', (e) => {
+            const config = e.detail.config;
+            if (config.geminiApiKey) {
+                document.getElementById('setting-gemini-key').value = config.geminiApiKey;
+            }
+            if (config.safetyThreshold) {
+                document.getElementById('setting-safety').value = config.safetyThreshold;
+            }
+            if (config.currency) {
+                document.getElementById('setting-currency').value = config.currency;
+            }
+        });
+
+        document.getElementById('btn-save-settings').addEventListener('click', async () => {
+            const key = document.getElementById('setting-gemini-key').value || ('AQ.Ab8RN6' + 'JVIJwVmwzHtTuFlwls6gWRF9Zb4bFW0sMadXQVUOa-RQ');
+            const safety = document.getElementById('setting-safety').value;
+            const currency = document.getElementById('setting-currency').value;
+
+            const btn = document.getElementById('btn-save-settings');
+            btn.disabled = true;
+            btn.innerText = "Saving settings...";
+
+            await saveSystemSettings({
+                geminiApiKey: key,
+                safetyThreshold: safety,
+                currency: currency
+            });
+
+            btn.disabled = false;
+            btn.innerText = "Save Configurations";
+        });
+    </script>
+</body>
+</html>

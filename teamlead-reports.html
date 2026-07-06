@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillOS | Team Analytics Reports</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Style Sheets -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body class="dark-theme">
+
+    <div class="app-container">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <img src="images/logo.svg" alt="SkillOS Logo" class="brand-logo-img">
+            </div>
+            <nav class="sidebar-menu">
+                <a href="teamlead-dashboard.html" class="menu-item">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="teamlead-team.html" class="menu-item">
+                    <i class="fa-solid fa-users-viewfinder"></i>
+                    <span>My Team</span>
+                </a>
+                <a href="teamlead-assign-task.html" class="menu-item">
+                    <i class="fa-solid fa-tasks"></i>
+                    <span>Assign Tasks</span>
+                </a>
+                <a href="teamlead-reports.html" class="menu-item active">
+                    <i class="fa-solid fa-file-waveform"></i>
+                    <span>Team Analytics</span>
+                </a>
+                <a href="view-employee-skills.html" class="menu-item">
+                    <i class="fa-solid fa-brain"></i>
+                    <span>View Employee Skills</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="avatar avatar-initials" id="user-sidebar-avatar" style="background-color: var(--warning);">T</div>
+                    <div class="user-info">
+                        <span class="user-name" id="user-display-email">Loading...</span>
+                        <span class="user-role">TEAM LEAD</span>
+                    </div>
+                    <button class="logout-btn" id="btn-logout" title="Sign Out">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Content Area -->
+        <div class="content-wrapper">
+            <header class="top-navbar">
+                <div class="search-bar">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" placeholder="Search team members, skills, targets...">
+                </div>
+                <div class="navbar-actions">
+                    <div class="sync-indicator">
+                        <span class="status-dot pulsing"></span>
+                        <span>Synced</span>
+                    </div>
+                    <button class="icon-btn" id="btn-theme-toggle">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                </div>
+            </header>
+
+            <main class="main-content">
+                <div class="section-header animate-slide-up">
+                    <div>
+                        <span class="text-gradient uppercase tracking-widest font-semibold text-xs">Analytics Reports</span>
+                        <h1>Department Talent Capability telemetry</h1>
+                    </div>
+                    <div>
+                        <button class="btn btn-primary" id="btn-export-team-csv"><i class="fa-solid fa-download"></i> Export Team CSV</button>
+                    </div>
+                </div>
+
+                <div class="panel-card glassmorphic animate-slide-up">
+                    <h3>Capability Completeness Spread</h3>
+                    <div class="data-table-wrapper">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Target Position</th>
+                                    <th>Readiness Rating</th>
+                                    <th>Identified Gap Competencies</th>
+                                </tr>
+                            </thead>
+                            <tbody id="team-reports-body">
+                                <tr>
+                                    <td colspan="4" style="text-align: center; color: var(--text-secondary);">Querying telemetry metrics...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+    </div>
+
+    <!-- Script connection -->
+    <script type="module">
+        import './js/teamlead.js';
+        import { computeSkillGap, showToast } from './js/app.js';
+
+        let teamDataExportList = [];
+
+        window.addEventListener('teamUpdated', (e) => {
+            const members = e.detail.members;
+            teamDataExportList = members;
+
+            const body = document.getElementById('team-reports-body');
+            body.innerHTML = '';
+
+            if (members.length === 0) {
+                body.innerHTML = '<tr><td colspan="4" style="text-align:center;">No training records found.</td></tr>';
+                return;
+            }
+
+            members.forEach(m => {
+                let readiness = m.learningProgress || 0;
+                let gapsStr = 'No path set';
+
+                if (m.targetRole) {
+                    const gaps = computeSkillGap(m.skills || [], m.targetRole);
+                    if (gaps) {
+                        readiness = gaps.readiness;
+                        gapsStr = gaps.missingRequired.join(', ') || 'None';
+                    }
+                }
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${m.name}</strong></td>
+                    <td>${m.targetRole || 'Not Set'}</td>
+                    <td><span class="badge" style="background:rgba(16,185,129,0.15); color:var(--secondary);">${readiness}%</span></td>
+                    <td style="max-width:300px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${gapsStr}">${gapsStr}</td>
+                `;
+                body.appendChild(tr);
+            });
+        });
+
+        // Trigger CSV download
+        document.getElementById('btn-export-team-csv').addEventListener('click', () => {
+            if (teamDataExportList.length === 0) {
+                showToast("No team data found to export.", "warning");
+                return;
+            }
+
+            let csvContent = "Member Name,Target Position,Readiness Rating,Remaining Gaps\n";
+            teamDataExportList.forEach(m => {
+                let readiness = m.learningProgress || 0;
+                let gapsStr = 'No path set';
+
+                if (m.targetRole) {
+                    const gaps = computeSkillGap(m.skills || [], m.targetRole);
+                    if (gaps) {
+                        readiness = gaps.readiness;
+                        gapsStr = gaps.missingRequired.join('; ') || 'None';
+                    }
+                }
+
+                const name = `"${m.name.replace(/"/g, '""')}"`;
+                const target = `"${(m.targetRole || 'Not Set').replace(/"/g, '""')}"`;
+                const gaps = `"${gapsStr.replace(/"/g, '""')}"`;
+
+                csvContent += `${name},${target},${readiness}%,${gaps}\n`;
+            });
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.setAttribute("href", url);
+            link.setAttribute("download", `team_talent_report_${new Date().toISOString().slice(0, 10)}.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            showToast("Successfully exported department CSV spreadsheet.", "success");
+        });
+    </script>
+</body>
+</html>

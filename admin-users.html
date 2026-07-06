@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillOS | Manage Users</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Style Sheets -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body class="dark-theme">
+
+    <div class="app-container">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <img src="images/logo.svg" alt="SkillOS Logo" class="brand-logo-img">
+            </div>
+            <nav class="sidebar-menu">
+                <a href="admin-dashboard.html" class="menu-item">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="admin-users.html" class="menu-item active">
+                    <i class="fa-solid fa-users-gear"></i>
+                    <span>Manage Users</span>
+                </a>
+                <a href="admin-teams.html" class="menu-item">
+                    <i class="fa-solid fa-people-group"></i>
+                    <span>Manage Teams</span>
+                </a>
+                <a href="admin-departments.html" class="menu-item">
+                    <i class="fa-solid fa-building-circle-check"></i>
+                    <span>Manage Departments</span>
+                </a>
+                <a href="admin-courses.html" class="menu-item">
+                    <i class="fa-solid fa-book-bookmark"></i>
+                    <span>Manage Courses</span>
+                </a>
+                <a href="admin-add-people.html" class="menu-item">
+                    <i class="fa-solid fa-user-plus"></i>
+                    <span>Add People</span>
+                </a>
+                <a href="admin-directory.html" class="menu-item">
+                    <i class="fa-solid fa-users"></i>
+                    <span>Performance & Directory</span>
+                </a>
+                <a href="admin-assign-task.html" class="menu-item">
+                    <i class="fa-solid fa-tasks"></i>
+                    <span>Assign Tasks</span>
+                </a>
+                <a href="view-employee-skills.html" class="menu-item">
+                    <i class="fa-solid fa-brain"></i>
+                    <span>View Employee Skills</span>
+                </a>
+                <a href="admin-settings.html" class="menu-item">
+                    <i class="fa-solid fa-screwdriver-wrench"></i>
+                    <span>System Settings</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="avatar avatar-initials" id="user-sidebar-avatar" style="background-color: var(--danger);">A</div>
+                    <div class="user-info">
+                        <span class="user-name" id="user-display-email">Loading...</span>
+                        <span class="user-role">ADMINISTRATOR</span>
+                    </div>
+                    <button class="logout-btn" id="btn-logout" title="Sign Out">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Content Area -->
+        <div class="content-wrapper">
+            <header class="top-navbar">
+                <div class="search-bar">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" placeholder="Search parameters, accounts, logs...">
+                </div>
+                <div class="navbar-actions">
+                    <div class="sync-indicator">
+                        <span class="status-dot pulsing" style="background-color: var(--danger);"></span>
+                        <span>Admin Session</span>
+                    </div>
+                    <button class="icon-btn" id="btn-theme-toggle">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                </div>
+            </header>
+
+            <main class="main-content">
+                <div class="section-header animate-slide-up">
+                    <div>
+                        <span class="text-gradient uppercase tracking-widest font-semibold text-xs">Directory Management</span>
+                        <h1>Manage User Accounts</h1>
+                    </div>
+                </div>
+
+                <div class="panel-card glassmorphic animate-slide-up">
+                    <h3>Registered System Accounts</h3>
+                    <div class="data-table-wrapper">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>User Profile</th>
+                                    <th>Corporate Role</th>
+                                    <th>Division / Dept</th>
+                                    <th>Team Manager</th>
+                                    <th>Action Commands</th>
+                                </tr>
+                            </thead>
+                            <tbody id="users-manager-body">
+                                <tr>
+                                    <td colspan="5" style="text-align: center; color: var(--text-secondary);">Syncing records...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Skill Assignment Section -->
+                <div class="layout-grid animate-slide-up" style="grid-template-columns: 1fr 1fr; margin-top: 24px;">
+                    
+                    <!-- Manual Assignment Panel -->
+                    <div class="panel-card glassmorphic">
+                        <h3><i class="fa-solid fa-user-pen" style="color: var(--primary); margin-right: 8px;"></i>Manual Skill Assignment</h3>
+                        <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 20px;">
+                            Assign a skill target to any employee in the corporate registry.
+                        </p>
+                        
+                        <div class="form-group" style="margin-bottom: 16px;">
+                            <label for="admin-assign-employee" style="font-weight: 500; font-size: 13px;">Target Employee</label>
+                            <select id="admin-assign-employee" class="custom-input" style="background-color: var(--input-bg); width: 100%;">
+                                <option value="">Select Employee...</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group" style="margin-bottom: 20px;">
+                            <label for="admin-assign-skill" style="font-weight: 500; font-size: 13px;">Skill Target to Learn</label>
+                            <select id="admin-assign-skill" class="custom-input" style="background-color: var(--input-bg); width: 100%;">
+                                <option value="">Select Skill...</option>
+                            </select>
+                        </div>
+                        
+                        <button id="btn-admin-manual-assign" class="btn btn-primary" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                            <i class="fa-solid fa-plus"></i> Assign Skill
+                        </button>
+                    </div>
+
+                    <!-- AI Recommendation Panel -->
+                    <div class="panel-card glassmorphic" style="display: flex; flex-direction: column;">
+                        <h3><i class="fa-solid fa-robot" style="color: var(--primary); margin-right: 8px;"></i>AI Skill Gap Optimizer</h3>
+                        <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 20px;">
+                            Use Gemini AI to detect skill gaps and recommend targeted upskilling assignments.
+                        </p>
+                        
+                        <div id="admin-ai-recs-container" style="flex: 1; display: flex; flex-direction: column; justify-content: center; min-height: 120px; overflow-y: auto; gap: 10px; max-height: 220px; padding-right: 5px;">
+                            <div style="text-align: center; color: var(--text-muted); padding: 20px;">
+                                <i class="fa-solid fa-microchip" style="font-size: 32px; margin-bottom: 10px; display: block; opacity: 0.6;"></i>
+                                <p>Click the button below to generate AI skill recommendations.</p>
+                            </div>
+                        </div>
+                        
+                        <button id="btn-admin-ai-recs" class="btn btn-secondary" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 15px;">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> Generate AI Recs
+                        </button>
+                    </div>
+
+                </div>
+            </main>
+        </div>
+
+    </div>
+
+    <!-- Script connection -->
+    <script type="module">
+        import { updateUserRoleDept, deleteUserAccount, assignEmployeeSkill, getAdminAISkillRecommendations } from './js/admin.js';
+        import { SKILL_LIBRARY, showToast } from './js/app.js';
+
+        let globalUsers = [];
+        let globalDepts = [];
+        let globalEmployees = [];
+
+        window.addEventListener('allDepartmentsUpdated', (e) => {
+            globalDepts = e.detail.departments;
+            renderUsersTable();
+        });
+
+        window.addEventListener('allUsersUpdated', (e) => {
+            globalUsers = e.detail.users;
+            renderUsersTable();
+        });
+
+        window.addEventListener('allEmployeesUpdated', (e) => {
+            globalEmployees = e.detail.employees;
+            populateAssignDropdowns();
+        });
+
+        function renderUsersTable() {
+            const body = document.getElementById('users-manager-body');
+            if (!body) return;
+            body.innerHTML = '';
+
+            if (globalUsers.length === 0) {
+                body.innerHTML = '<tr><td colspan="5" style="text-align:center;">No corporate user profiles in system.</td></tr>';
+                return;
+            }
+
+            globalUsers.forEach(u => {
+                const tr = document.createElement('tr');
+                
+                // Build department options dynamically
+                let deptOptionsHtml = globalDepts.map(d => 
+                    `<option value="${d.id}" ${u.department === d.id ? 'selected' : ''}>${d.name}</option>`
+                ).join('');
+                
+                // Add fallback for current department if not in dynamic list
+                if (u.department && !globalDepts.some(d => d.id === u.department)) {
+                    const fallbackName = u.department.charAt(0).toUpperCase() + u.department.slice(1);
+                    deptOptionsHtml += `<option value="${u.department}" selected>${fallbackName} (Unregistered)</option>`;
+                }
+                
+                if (!deptOptionsHtml) {
+                    deptOptionsHtml = '<option value="">No Departments</option>';
+                }
+
+                // Build manager options dynamically
+                const managers = globalUsers.filter(usr => ['teamlead', 'manager', 'ceo', 'chro', 'admin'].includes(usr.role) && usr.uid !== u.uid);
+                let managerOptionsHtml = '<option value="">No Manager / Lead</option>';
+                managerOptionsHtml += managers.map(m => 
+                    `<option value="${m.uid}" ${u.managerId === m.uid ? 'selected' : ''}>${m.name} (${m.role.toUpperCase()})</option>`
+                ).join('');
+                
+                tr.innerHTML = `
+                    <td><strong>${u.name}</strong><br><span style="font-size:11px;color:var(--text-muted);">${u.email}</span></td>
+                    <td>
+                        ${ (u.role === 'ceo' || u.role === 'chro')
+                            ? `<div style="display:flex;align-items:center;gap:6px;">
+                                    <span class="badge" style="background:rgba(245,158,11,0.15);color:#f59e0b;border:1px solid rgba(245,158,11,0.3);padding:4px 10px;font-size:11px;border-radius:6px;">
+                                        <i class="fa-solid fa-lock" style="margin-right:4px;"></i>${u.role.toUpperCase()}
+                                    </span>
+                                    <span style="font-size:11px;color:var(--text-muted);">(Protected)</span>
+                               </div>`
+                            : `<select class="custom-input select-role" style="padding: 6px 12px; font-size:12px; background-color: var(--input-bg); width: 140px;">
+                                    <option value="employee" ${u.role === 'employee' ? 'selected' : ''}>Employee</option>
+                                    <option value="ld" ${u.role === 'ld' ? 'selected' : ''}>L&D Coordinator</option>
+                                    <option value="teamlead" ${u.role === 'teamlead' || u.role === 'manager' ? 'selected' : ''}>Team Lead</option>
+                                    <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Administrator</option>
+                               </select>`
+                        }
+                    </td>
+                    <td>
+                        <select class="custom-input select-dept" style="padding: 6px 12px; font-size:12px; background-color: var(--input-bg); width: 150px;" ${ (u.role === 'ceo' || u.role === 'chro') ? 'disabled' : '' }>
+                            ${deptOptionsHtml}
+                        </select>
+                    </td>
+                    <td>
+                        <select class="custom-input select-manager" style="padding: 6px 12px; font-size:12px; background-color: var(--input-bg); width: 160px;" ${ (u.role === 'ceo' || u.role === 'chro') ? 'disabled' : '' }>
+                            ${managerOptionsHtml}
+                        </select>
+                    </td>
+                    <td>
+                        ${ (u.role === 'ceo' || u.role === 'chro')
+                            ? `<span style="font-size:11px;color:var(--text-muted);font-style:italic;"><i class="fa-solid fa-shield-halved" style="color:#f59e0b;margin-right:4px;"></i>Cannot modify</span>`
+                            : `<div style="display: flex; gap: 8px;">
+                                    <button class="btn btn-secondary btn-sm btn-update" style="padding: 6px 12px; font-size: 12px;"><i class="fa-solid fa-save"></i> Save</button>
+                                    <button class="btn btn-danger btn-sm btn-delete" style="padding: 6px 12px; font-size: 12px;"><i class="fa-solid fa-trash"></i> Delete</button>
+                               </div>`
+                        }
+                    </td>
+                `;
+
+                // Update Action Bindings
+                tr.querySelector('.btn-update').addEventListener('click', async () => {
+                    const role = tr.querySelector('.select-role').value;
+                    const dept = tr.querySelector('.select-dept').value;
+                    const managerId = tr.querySelector('.select-manager').value;
+                    const btn = tr.querySelector('.btn-update');
+                    btn.disabled = true;
+                    btn.innerText = "Saving...";
+                    await updateUserRoleDept(u.uid, role, dept, managerId);
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fa-solid fa-save"></i> Save';
+                });
+
+                // Delete Action Bindings
+                tr.querySelector('.btn-delete').addEventListener('click', async () => {
+                    if (confirm(`Are you sure you want to permanently delete profile: ${u.name}?`)) {
+                        const btn = tr.querySelector('.btn-delete');
+                        btn.disabled = true;
+                        btn.innerText = "Deleting...";
+                        await deleteUserAccount(u.uid);
+                    }
+                });
+
+                body.appendChild(tr);
+            });
+        }
+
+        function populateAssignDropdowns() {
+            const empSelect = document.getElementById('admin-assign-employee');
+            if (empSelect) {
+                const currentVal = empSelect.value;
+                empSelect.innerHTML = '<option value="">Select Employee...</option>';
+                globalEmployees.forEach(emp => {
+                    const opt = document.createElement('option');
+                    opt.value = emp.uid;
+                    opt.innerText = `${emp.name} (${emp.department ? emp.department.toUpperCase() : 'GENERAL'})`;
+                    empSelect.appendChild(opt);
+                });
+                empSelect.value = currentVal;
+            }
+        }
+
+        // Populate skills dropdown
+        const skillSelect = document.getElementById('admin-assign-skill');
+        if (skillSelect) {
+            const allSkills = Object.values(SKILL_LIBRARY).flat();
+            const uniqueSkills = [...new Set(allSkills)].sort();
+            uniqueSkills.forEach(skill => {
+                const opt = document.createElement('option');
+                opt.value = skill;
+                opt.innerText = skill;
+                skillSelect.appendChild(opt);
+            });
+        }
+
+        // Manual Assign
+        document.getElementById('btn-admin-manual-assign').addEventListener('click', async () => {
+            const uid = document.getElementById('admin-assign-employee').value;
+            const skill = document.getElementById('admin-assign-skill').value;
+            const btn = document.getElementById('btn-admin-manual-assign');
+
+            if (!uid || !skill) {
+                showToast("Please select both an employee and a skill to assign.", "warning");
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Assigning...`;
+            await assignEmployeeSkill(uid, skill);
+            btn.disabled = false;
+            btn.innerHTML = `<i class="fa-solid fa-plus"></i> Assign Skill`;
+        });
+
+        // AI Recommendations
+        document.getElementById('btn-admin-ai-recs').addEventListener('click', async () => {
+            const btn = document.getElementById('btn-admin-ai-recs');
+            const container = document.getElementById('admin-ai-recs-container');
+
+            if (globalEmployees.length === 0) {
+                container.innerHTML = `<div style="text-align:center;color:var(--text-secondary);padding:20px;"><i class="fa-solid fa-triangle-exclamation" style="font-size:24px;color:var(--warning);margin-bottom:8px;display:block;"></i><p style="font-size:13px;">No employees in system to analyze.</p></div>`;
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Generating...`;
+            container.innerHTML = `<div style="text-align:center;color:var(--text-muted);padding:20px;"><i class="fa-solid fa-spinner fa-spin" style="font-size:28px;color:var(--primary);margin-bottom:10px;display:block;"></i><p>Gemini is analyzing gaps...</p></div>`;
+
+            const recs = await getAdminAISkillRecommendations(globalEmployees);
+            container.innerHTML = '';
+
+            if (!recs || recs.length === 0) {
+                container.innerHTML = `<p style="text-align:center;color:var(--text-secondary);">No suggestions returned.</p>`;
+            } else {
+                recs.forEach(rec => {
+                    const card = document.createElement('div');
+                    card.style.cssText = `background: var(--bg-secondary); padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 8px;`;
+                    card.innerHTML = `
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap: 8px;">
+                            <div style="font-size: 13px; text-align: left;">
+                                <strong>${rec.name}</strong> ➔ <span class="badge" style="background:rgba(16,185,129,0.15); color:var(--secondary); font-size: 11px; padding: 2px 6px;">${rec.skill}</span>
+                                <p style="font-size:11px; color:var(--text-secondary); margin-top:4px;">${rec.reason}</p>
+                            </div>
+                            <button class="btn btn-primary btn-sm btn-quick-assign" data-uid="${rec.uid}" data-skill="${rec.skill}" style="padding: 4px 8px; font-size:11px; white-space:nowrap; flex-shrink:0;">
+                                <i class="fa-solid fa-plus"></i> Assign
+                            </button>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+
+                container.querySelectorAll('.btn-quick-assign').forEach(qBtn => {
+                    qBtn.addEventListener('click', async () => {
+                        const uid = qBtn.getAttribute('data-uid');
+                        const skill = qBtn.getAttribute('data-skill');
+                        qBtn.disabled = true;
+                        qBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i>`;
+                        await assignEmployeeSkill(uid, skill);
+                        qBtn.innerHTML = `<i class="fa-solid fa-circle-check"></i> Assigned`;
+                    });
+                });
+            }
+
+            btn.disabled = false;
+            btn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i> Generate AI Recs`;
+        });
+    </script>
+</body>
+</html>

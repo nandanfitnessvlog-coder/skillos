@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillOS | Capability Reports</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Style Sheets -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body class="dark-theme">
+
+    <div class="app-container">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <img src="images/logo.svg" alt="SkillOS Logo" class="brand-logo-img">
+            </div>
+            <nav class="sidebar-menu">
+                <a href="ld-dashboard.html" class="menu-item">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="ld-learning.html" class="menu-item">
+                    <i class="fa-solid fa-square-plus"></i>
+                    <span>Manage Courses</span>
+                </a>
+                <a href="ld-add-people.html" class="menu-item">
+                    <i class="fa-solid fa-user-plus"></i>
+                    <span>Add People</span>
+                </a>
+                <a href="ld-directory.html" class="menu-item">
+                    <i class="fa-solid fa-users"></i>
+                    <span>Performance & Directory</span>
+                </a>
+                <a href="ld-assign-task.html" class="menu-item">
+                    <i class="fa-solid fa-tasks"></i>
+                    <span>Assign Tasks</span>
+                </a>
+                <a href="view-employee-skills.html" class="menu-item">
+                    <i class="fa-solid fa-brain"></i>
+                    <span>View Employee Skills</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="avatar avatar-initials" id="user-sidebar-avatar" style="background-color: var(--secondary);">L</div>
+                    <div class="user-info">
+                        <span class="user-name" id="user-display-email">Loading...</span>
+                        <span class="user-role">L&amp;D COORDINATOR</span>
+                    </div>
+                    <button class="logout-btn" id="btn-logout" title="Sign Out">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Content Area -->
+        <div class="content-wrapper">
+            <header class="top-navbar">
+                <div class="search-bar">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" placeholder="Search employees, lessons, plans...">
+                </div>
+                <div class="navbar-actions">
+                    <div class="sync-indicator">
+                        <span class="status-dot pulsing"></span>
+                        <span>Active Connection</span>
+                    </div>
+                    <button class="icon-btn" id="btn-theme-toggle">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                </div>
+            </header>
+
+            <main class="main-content">
+                <div class="section-header animate-slide-up">
+                    <div>
+                        <span class="text-gradient uppercase tracking-widest font-semibold text-xs">Reports Engine</span>
+                        <h1>Workforce Talent Analytics</h1>
+                    </div>
+                    <div>
+                        <button class="btn btn-primary" id="btn-export-csv"><i class="fa-solid fa-download"></i> Export Data CSV</button>
+                    </div>
+                </div>
+
+                <div class="panel-card glassmorphic animate-slide-up">
+                    <h3>Capability Completeness Breakdown</h3>
+                    <div class="data-table-wrapper">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Corporate Email</th>
+                                    <th>Target Position</th>
+                                    <th>Readiness %</th>
+                                    <th>Remaining Gaps</th>
+                                </tr>
+                            </thead>
+                            <tbody id="reports-table-body">
+                                <tr>
+                                    <td colspan="5" style="text-align: center; color: var(--text-secondary);">Querying telemetry metrics...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+    </div>
+
+    <!-- Script connection -->
+    <script type="module">
+        import './js/ld.js';
+        import { computeSkillGap } from './js/app.js';
+        import { showToast } from './js/app.js';
+
+        let reportsList = [];
+
+        window.addEventListener('employeesUpdated', (e) => {
+            const employees = e.detail.employees;
+            reportsList = employees;
+
+            const body = document.getElementById('reports-table-body');
+            body.innerHTML = '';
+
+            if (employees.length === 0) {
+                body.innerHTML = '<tr><td colspan="5" style="text-align:center;">No training records found.</td></tr>';
+                return;
+            }
+
+            employees.forEach(emp => {
+                let readiness = emp.learningProgress || 0;
+                let missingSkillsStr = 'No path set';
+
+                if (emp.targetRole) {
+                    const gaps = computeSkillGap(emp.skills || [], emp.targetRole);
+                    if (gaps) {
+                        readiness = gaps.readiness;
+                        missingSkillsStr = gaps.missingRequired.join(', ') || 'None';
+                    }
+                }
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${emp.name}</strong></td>
+                    <td>${emp.email}</td>
+                    <td>${emp.targetRole || 'Not Set'}</td>
+                    <td><span class="badge" style="background:rgba(16,185,129,0.15); color:var(--secondary);">${readiness}%</span></td>
+                    <td style="max-width:300px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${missingSkillsStr}">${missingSkillsStr}</td>
+                `;
+                body.appendChild(tr);
+            });
+        });
+
+        // Export data to CSV spreadsheet helper
+        document.getElementById('btn-export-csv').addEventListener('click', () => {
+            if (reportsList.length === 0) {
+                showToast("No records available to export.", "warning");
+                return;
+            }
+
+            let csvContent = "Employee Name,Corporate Email,Target Position,Readiness %,Remaining Gaps\n";
+            reportsList.forEach(emp => {
+                let readiness = emp.learningProgress || 0;
+                let missingSkillsStr = 'No path set';
+
+                if (emp.targetRole) {
+                    const gaps = computeSkillGap(emp.skills || [], emp.targetRole);
+                    if (gaps) {
+                        readiness = gaps.readiness;
+                        missingSkillsStr = gaps.missingRequired.join('; ') || 'None';
+                    }
+                }
+
+                const name = `"${emp.name.replace(/"/g, '""')}"`;
+                const email = `"${emp.email.replace(/"/g, '""')}"`;
+                const target = `"${(emp.targetRole || 'Not Set').replace(/"/g, '""')}"`;
+                const gapsStr = `"${missingSkillsStr.replace(/"/g, '""')}"`;
+
+                csvContent += `${name},${email},${target},${readiness}%,${gapsStr}\n`;
+            });
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.setAttribute("href", url);
+            link.setAttribute("download", `skillos_capability_report_${new Date().toISOString().slice(0, 10)}.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            showToast("Successfully exported capability CSV file.", "success");
+        });
+    </script>
+</body>
+</html>

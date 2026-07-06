@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillOS | Career Pathway</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Style Sheets -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body class="dark-theme">
+
+    <div class="app-container">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <img src="images/logo.svg" alt="SkillOS Logo" class="brand-logo-img">
+            </div>
+            <nav class="sidebar-menu">
+                <a href="employee-dashboard.html" class="menu-item">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="employee-profile.html" class="menu-item">
+                    <i class="fa-solid fa-circle-user"></i>
+                    <span>My Profile</span>
+                </a>
+                <a href="employee-career-path.html" class="menu-item active">
+                    <i class="fa-solid fa-route"></i>
+                    <span>Career Path</span>
+                </a>
+                <a href="employee-learning.html" class="menu-item">
+                    <i class="fa-solid fa-book-open"></i>
+                    <span>Learning Modules</span>
+                </a>
+                <a href="employee-ai-coach.html" class="menu-item">
+                    <i class="fa-solid fa-robot"></i>
+                    <span>AI Learning Coach</span>
+                </a>
+                <a href="employee-tasks.html" class="menu-item">
+                    <i class="fa-solid fa-clipboard-list"></i>
+                    <span>Assigned Tasks</span>
+                </a>
+                <a href="employee-tests.html" class="menu-item">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                    <span>Tests &amp; Quizzes</span>
+                </a>
+                <a href="employee-certificates.html" class="menu-item">
+                    <i class="fa-solid fa-award"></i>
+                    <span>Certifications</span>
+                </a>
+                <a href="employee-progress.html" class="menu-item">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span>Learning Progress</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="avatar avatar-initials" id="user-sidebar-avatar">U</div>
+                    <div class="user-info">
+                        <span class="user-name" id="user-display-email">Loading...</span>
+                        <span class="user-role" id="user-display-role">EMPLOYEE</span>
+                    </div>
+                    <button class="logout-btn" id="btn-logout" title="Sign Out">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Content Area -->
+        <div class="content-wrapper">
+            <header class="top-navbar">
+                <div class="search-bar">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" placeholder="Search tasks, roadmaps, tutorials...">
+                </div>
+                <div class="navbar-actions">
+                    <div class="sync-indicator">
+                        <span class="status-dot pulsing"></span>
+                        <span>Synced</span>
+                    </div>
+                    <button class="icon-btn" id="btn-theme-toggle">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                </div>
+            </header>
+
+            <main class="main-content">
+                <div class="section-header animate-slide-up">
+                    <div>
+                        <span class="text-gradient uppercase tracking-widest font-semibold text-xs">Career Path Engine</span>
+                        <h1>Career Growth Trajectory</h1>
+                    </div>
+                </div>
+
+                <div class="layout-grid animate-slide-up" style="grid-template-columns: 3fr 1fr;">
+                    
+                    <!-- Left: Dynamic AI Timeline -->
+                    <div class="panel-card glassmorphic">
+                        <h3>AI Transition Roadmap</h3>
+                        <div class="timeline" id="career-timeline">
+                            <p style="color: var(--text-secondary);">Loading AI trajectory roadmap...</p>
+                        </div>
+                    </div>
+
+                    <!-- Right: Trajectory summaries -->
+                    <div class="panel-card glassmorphic" style="display: flex; flex-direction: column; gap: 16px; height: fit-content;">
+                        <h3>Timeline Analytics</h3>
+                        <div style="background: rgba(255,255,255,0.03); padding: 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+                            <span style="font-size: 11px; text-transform: uppercase; color: var(--text-muted);">Upskilling Time</span>
+                            <h4 id="display-duration" style="font-size: 20px; margin-top: 4px;">--</h4>
+                        </div>
+                        <div style="background: rgba(255,255,255,0.03); padding: 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+                            <span style="font-size: 11px; text-transform: uppercase; color: var(--text-muted);">Est. Salary Impact</span>
+                            <h4 id="display-salary-bump" style="font-size: 20px; color: var(--secondary); margin-top: 4px;">--</h4>
+                        </div>
+                        <a href="employee-profile.html" class="btn btn-secondary" style="text-align: center;"><i class="fa-solid fa-arrows-rotate"></i> Change Target Role</a>
+                    </div>
+
+                </div>
+            </main>
+        </div>
+
+    </div>
+
+    <!-- Script connection -->
+    <script type="module">
+        import { activeRoadmap } from './js/employee.js';
+
+        window.addEventListener('profileSynced', (e) => {
+            const roadmap = e.detail.roadmap;
+            const user = e.detail.user;
+
+            if (!user.targetRole) {
+                document.getElementById('career-timeline').innerHTML = `
+                    <div style="text-align: center; padding: 40px 0;">
+                        <i class="fa-solid fa-route" style="font-size: 48px; color: var(--text-muted); margin-bottom: 16px; display: block;"></i>
+                        <p style="color: var(--text-secondary);">No target role selected yet. Please update your profile with a target role to generate your custom path.</p>
+                        <a href="employee-profile.html" class="btn btn-primary" style="margin-top: 15px;">Configure Target Role</a>
+                    </div>
+                `;
+                return;
+            }
+
+            if (roadmap) {
+                document.getElementById('display-duration').innerText = roadmap.totalDuration || "6 Months";
+                document.getElementById('display-salary-bump').innerText = roadmap.salaryBump || "+20%";
+
+                const container = document.getElementById('career-timeline');
+                container.innerHTML = '';
+
+                (roadmap.modules || []).forEach((mod, idx) => {
+                    const step = document.createElement('div');
+                    step.className = `timeline-step ${idx === 0 ? 'completed' : ''}`;
+                    step.innerHTML = `
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                <h4>Module ${idx + 1}: ${mod.moduleName}</h4>
+                                <span class="badge" style="background: rgba(99,102,241,0.15); color: var(--primary);">${mod.duration || '4 Weeks'}</span>
+                            </div>
+                            <p style="margin-bottom: 10px;">${mod.topics[0]?.content.substring(0, 150) || 'Active module learning notes'}...</p>
+                            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                ${(mod.topics || []).map(t => `<span class="badge badge-employee">${t.title}</span>`).join('')}
+                            </div>
+                        </div>
+                    `;
+                    container.appendChild(step);
+                });
+            }
+        });
+    </script>
+</body>
+</html>

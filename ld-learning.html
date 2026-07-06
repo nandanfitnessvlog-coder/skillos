@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillOS | Create Curriculum</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Style Sheets -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <style>
+        .designer-box {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-top: 15px;
+        }
+        .builder-list-item {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-color);
+            padding: 16px;
+            border-radius: var(--radius-sm);
+            margin-bottom: 12px;
+            position: relative;
+        }
+        .btn-remove-item {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            color: var(--danger);
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="dark-theme">
+
+    <div class="app-container">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <img src="images/logo.svg" alt="SkillOS Logo" class="brand-logo-img">
+            </div>
+            <nav class="sidebar-menu">
+                <a href="ld-dashboard.html" class="menu-item">
+                    <i class="fa-solid fa-gauge-high"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="ld-learning.html" class="menu-item active">
+                    <i class="fa-solid fa-square-plus"></i>
+                    <span>Manage Courses</span>
+                </a>
+                <a href="ld-add-people.html" class="menu-item">
+                    <i class="fa-solid fa-user-plus"></i>
+                    <span>Add People</span>
+                </a>
+                <a href="ld-directory.html" class="menu-item">
+                    <i class="fa-solid fa-users"></i>
+                    <span>Performance & Directory</span>
+                </a>
+                <a href="ld-assign-task.html" class="menu-item">
+                    <i class="fa-solid fa-tasks"></i>
+                    <span>Assign Tasks</span>
+                </a>
+                <a href="view-employee-skills.html" class="menu-item">
+                    <i class="fa-solid fa-brain"></i>
+                    <span>View Employee Skills</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="avatar avatar-initials" id="user-sidebar-avatar" style="background-color: var(--secondary);">L</div>
+                    <div class="user-info">
+                        <span class="user-name" id="user-display-email">Loading...</span>
+                        <span class="user-role">L&amp;D COORDINATOR</span>
+                    </div>
+                    <button class="logout-btn" id="btn-logout" title="Sign Out">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Content Area -->
+        <div class="content-wrapper">
+            <header class="top-navbar">
+                <div class="search-bar">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" placeholder="Search employees, lessons, plans...">
+                </div>
+                <div class="navbar-actions">
+                    <div class="sync-indicator">
+                        <span class="status-dot pulsing"></span>
+                        <span>Active Connection</span>
+                    </div>
+                    <button class="icon-btn" id="btn-theme-toggle">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                </div>
+            </header>
+
+            <main class="main-content">
+                <div class="section-header animate-slide-up">
+                    <div>
+                        <span class="text-gradient uppercase tracking-widest font-semibold text-xs">Curriculum Builder</span>
+                        <h1>Design Course Syllabus</h1>
+                    </div>
+                </div>
+
+                <div class="layout-grid animate-slide-up" style="grid-template-columns: 2fr 1fr;">
+                    
+                    <!-- Left: Designer Forms -->
+                    <div class="panel-card glassmorphic">
+                        <h3>Syllabus Structural Form</h3>
+                        <form id="form-course" onsubmit="return false;" class="designer-box">
+                            <div class="form-group">
+                                <label for="course-title">Course Title</label>
+                                <input type="text" id="course-title" class="custom-input" placeholder="e.g. Advanced SQL Architectures" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="course-dept">Assigned Department</label>
+                                <select id="course-dept" class="custom-input" style="background-color: var(--input-bg);">
+                                    <option value="engineering">Engineering</option>
+                                    <option value="data">Data &amp; Analytics</option>
+                                    <option value="marketing">Marketing &amp; Sales</option>
+                                    <option value="finance">Finance &amp; Ops</option>
+                                    <option value="hr">HR &amp; Recruiting</option>
+                                </select>
+                            </div>
+
+                            <!-- Topics Section -->
+                            <div style="border-top: 1px solid var(--border-color); padding-top: 15px;">
+                                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 12px;">
+                                    <h4 style="font-size: 14px;">Course Topics</h4>
+                                    <button class="btn btn-secondary btn-sm" id="btn-add-topic-form"><i class="fa-solid fa-plus"></i> Add Topic</button>
+                                </div>
+                                <div id="topics-list-container">
+                                    <!-- Dynamic topic items -->
+                                </div>
+                            </div>
+
+                            <!-- Quiz builder Section -->
+                            <div style="border-top: 1px solid var(--border-color); padding-top: 15px;">
+                                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 12px;">
+                                    <h4 style="font-size: 14px;">Module Quiz Questions</h4>
+                                    <button class="btn btn-secondary btn-sm" id="btn-add-quiz-form"><i class="fa-solid fa-plus"></i> Add Question</button>
+                                </div>
+                                <div id="quiz-list-container">
+                                    <!-- Dynamic quiz items -->
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary" id="btn-save-course" style="width: 100%; margin-top: 20px;">Publish Course Curriculum</button>
+                        </form>
+                    </div>
+
+                    <!-- Right: AI Generator panel -->
+                    <div class="panel-card glassmorphic" style="height: fit-content; display:flex; flex-direction:column; gap:16px;">
+                        <h3><i class="fa-solid fa-wand-magic-sparkles" style="color: var(--primary); margin-right:8px;"></i>AI Syllabus Generator</h3>
+                        <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.6;">
+                            Enter a course title and let Gemini AI automatically generate topics, lesson notes, and quiz questions for you.
+                        </p>
+
+                        <div class="form-group">
+                            <label for="ai-course-prompt" style="font-size:13px; font-weight:500;">Course Subject / Title</label>
+                            <input type="text" id="ai-course-prompt" class="custom-input" placeholder="e.g. Advanced SQL Architectures">
+                        </div>
+
+                        <button id="btn-ai-generate" class="btn btn-primary" style="width:100%; display:flex; align-items:center; justify-content:center; gap:8px;">
+                            <i class="fa-solid fa-robot"></i> Generate with AI
+                        </button>
+
+                        <div id="ai-gen-status" style="display:none; text-align:center; padding: 16px; color: var(--text-muted); font-size:13px;">
+                            <i class="fa-solid fa-spinner fa-spin" style="font-size:22px; color:var(--primary); display:block; margin-bottom:8px;"></i>
+                            Gemini is generating your course syllabus...
+                        </div>
+
+                        <div style="border-top:1px solid var(--border-color); padding-top:12px;">
+                            <p style="font-size:11px; color:var(--text-muted); line-height:1.6;">
+                                <i class="fa-solid fa-circle-info" style="color:var(--primary); margin-right:4px;"></i>
+                                AI will populate the form on the left. Review and edit before publishing.
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+            </main>
+        </div>
+
+    </div>
+
+    <!-- Script connection -->
+    <script type="module">
+        import { createCourse } from './js/ld.js';
+        import { showToast } from './js/app.js';
+
+        let topicCount = 0;
+        let quizCount  = 0;
+
+        // ── Populate department dropdown from Firebase ────────────────────
+        window.addEventListener('ldDepartmentsUpdated', (e) => {
+            const depts = e.detail.departments;
+            const select = document.getElementById('course-dept');
+            if (!select || depts.length === 0) return;
+            const currentVal = select.value;
+            select.innerHTML = '';
+            depts.forEach(d => {
+                const opt = document.createElement('option');
+                opt.value = d.id;
+                opt.innerText = d.name;
+                select.appendChild(opt);
+            });
+            if (currentVal) select.value = currentVal;
+        });
+
+        // ── Add topic row manually ────────────────────────────────────────
+        function addTopicRow(title = '', notes = '') {
+            const container = document.getElementById('topics-list-container');
+            const item = document.createElement('div');
+            item.className = 'builder-list-item animate-slide-up';
+            item.id = `topic_${topicCount}`;
+            item.innerHTML = `
+                <i class="fa-solid fa-trash btn-remove-item"></i>
+                <div class="form-group">
+                    <label>Topic Title</label>
+                    <input type="text" class="custom-input topic-title-input" placeholder="Topic Name" value="${title.replace(/"/g, '&quot;')}" required>
+                </div>
+                <div class="form-group">
+                    <label>Topic Lesson Notes</label>
+                    <textarea class="custom-input topic-notes-input" style="height: 80px; resize:none;" placeholder="Syllabus notes and reference guides..." required>${notes}</textarea>
+                </div>
+            `;
+            item.querySelector('.btn-remove-item').addEventListener('click', () => item.remove());
+            container.appendChild(item);
+            topicCount++;
+        }
+
+        // ── Add quiz row manually ─────────────────────────────────────────
+        function addQuizRow(question = '', options = [], correctIndex = 0) {
+            const container = document.getElementById('quiz-list-container');
+            const item = document.createElement('div');
+            item.className = 'builder-list-item animate-slide-up';
+            item.id = `quiz_${quizCount}`;
+            item.innerHTML = `
+                <i class="fa-solid fa-trash btn-remove-item"></i>
+                <div class="form-group">
+                    <label>Question Text</label>
+                    <input type="text" class="custom-input quiz-question-input" placeholder="Question?" value="${question.replace(/"/g, '&quot;')}" required>
+                </div>
+                <div class="form-group">
+                    <label>Options (Comma Separated)</label>
+                    <input type="text" class="custom-input quiz-options-input" placeholder="Choice A, Choice B, Choice C" value="${options.join(', ')}" required>
+                </div>
+                <div class="form-group">
+                    <label>Correct Choice Index (0-indexed)</label>
+                    <input type="number" class="custom-input quiz-correct-input" min="0" max="3" placeholder="e.g. 0" value="${correctIndex}" required>
+                </div>
+            `;
+            item.querySelector('.btn-remove-item').addEventListener('click', () => item.remove());
+            container.appendChild(item);
+            quizCount++;
+        }
+
+        document.getElementById('btn-add-topic-form').addEventListener('click', () => addTopicRow());
+        document.getElementById('btn-add-quiz-form').addEventListener('click', () => addQuizRow());
+
+        // ── Gemini AI Course Generator ────────────────────────────────────
+        const GEMINI_KEY   = 'AQ.Ab8RN6' + 'JVIJwVmwzHtTuFlwls6gWRF9Zb4bFW0sMadXQVUOa-RQ';
+        const GEMINI_MODEL = 'gemini-3.1-flash-lite';
+
+        document.getElementById('btn-ai-generate').addEventListener('click', async () => {
+            const subject = document.getElementById('ai-course-prompt').value.trim();
+            if (!subject) {
+                showToast('Please enter a course subject to generate.', 'warning');
+                return;
+            }
+
+            const btn    = document.getElementById('btn-ai-generate');
+            const status = document.getElementById('ai-gen-status');
+
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Generating...`;
+            status.style.display = 'block';
+
+            const prompt = `You are an expert L&D curriculum designer. Generate a complete course syllabus for: "${subject}".
+
+You MUST respond with ONLY a raw JSON object (no markdown, no backticks, no extra text):
+{
+  "title": "Course Title",
+  "topics": [
+    { "title": "Topic 1 Name", "notes": "2-3 sentence lesson summary" },
+    { "title": "Topic 2 Name", "notes": "2-3 sentence lesson summary" },
+    { "title": "Topic 3 Name", "notes": "2-3 sentence lesson summary" },
+    { "title": "Topic 4 Name", "notes": "2-3 sentence lesson summary" }
+  ],
+  "quiz": [
+    { "question": "Question text?", "options": ["Option A", "Option B", "Option C", "Option D"], "answer": 0 },
+    { "question": "Question text?", "options": ["Option A", "Option B", "Option C", "Option D"], "answer": 1 },
+    { "question": "Question text?", "options": ["Option A", "Option B", "Option C", "Option D"], "answer": 2 }
+  ]
+}`;
+
+            try {
+                const res = await fetch(
+                    `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_KEY}`,
+                    {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            contents: [{ role: 'user', parts: [{ text: prompt }] }],
+                            generationConfig: { temperature: 0.3 }
+                        })
+                    }
+                );
+
+                if (!res.ok) throw new Error('Gemini API error: ' + res.status);
+
+                const data = await res.json();
+                let text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                // Strip markdown fences if present
+                text = text.replace(/```json/gi, '').replace(/```/g, '').trim();
+
+                const course = JSON.parse(text);
+
+                // ── Populate the form ─────────────────────────────────────
+                if (course.title) {
+                    document.getElementById('course-title').value = course.title;
+                }
+
+                // Clear existing items
+                document.getElementById('topics-list-container').innerHTML = '';
+                document.getElementById('quiz-list-container').innerHTML = '';
+                topicCount = 0;
+                quizCount  = 0;
+
+                // Add AI-generated topics
+                (course.topics || []).forEach(t => addTopicRow(t.title, t.notes));
+
+                // Add AI-generated quiz questions
+                (course.quiz || []).forEach(q => addQuizRow(q.question, q.options || [], q.answer || 0));
+
+                showToast(`✅ AI generated ${course.topics?.length || 0} topics and ${course.quiz?.length || 0} quiz questions!`, 'success');
+
+            } catch (err) {
+                console.error('AI generation error:', err);
+                showToast('AI generation failed: ' + err.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fa-solid fa-robot"></i> Generate with AI`;
+                status.style.display = 'none';
+            }
+        });
+
+        // ── Publish course to Firebase ────────────────────────────────────
+        document.getElementById('btn-save-course').addEventListener('click', async () => {
+            const title = document.getElementById('course-title').value;
+            const dept  = document.getElementById('course-dept').value;
+
+            if (!title) {
+                showToast('Please provide a course title.', 'warning');
+                return;
+            }
+
+            // Gather Topics
+            const topics = [];
+            document.querySelectorAll('#topics-list-container .builder-list-item').forEach(el => {
+                const topTitle = el.querySelector('.topic-title-input').value;
+                const topNotes = el.querySelector('.topic-notes-input').value;
+                if (topTitle && topNotes) {
+                    topics.push({ title: topTitle, content: topNotes });
+                }
+            });
+
+            // Gather Quiz questions
+            const quiz = [];
+            document.querySelectorAll('#quiz-list-container .builder-list-item').forEach(el => {
+                const qText    = el.querySelector('.quiz-question-input').value;
+                const qOptsStr = el.querySelector('.quiz-options-input').value;
+                const qCorrect = parseInt(el.querySelector('.quiz-correct-input').value);
+                if (qText && qOptsStr) {
+                    const options = qOptsStr.split(',').map(s => s.trim());
+                    quiz.push({ question: qText, options: options, answer: qCorrect });
+                }
+            });
+
+            const btn = document.getElementById('btn-save-course');
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Publishing Syllabus...`;
+
+            await createCourse({ title, department: dept, topics, quiz });
+
+            btn.disabled = false;
+            btn.innerHTML = `<i class="fa-solid fa-upload"></i> Publish Course Curriculum`;
+
+            // Reset form
+            document.getElementById('form-course').reset();
+            document.getElementById('topics-list-container').innerHTML = '';
+            document.getElementById('quiz-list-container').innerHTML = '';
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillOS | AI Career Coach</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Style Sheets -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <style>
+        .chips-container {
+            display: flex;
+            gap: 10px;
+            padding: 10px 20px;
+            flex-wrap: wrap;
+            background: rgba(0, 0, 0, 0.1);
+            border-bottom: 1px solid var(--border-color);
+        }
+        .chip {
+            padding: 6px 14px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-full);
+            font-size: 12px;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+        .chip:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+    </style>
+</head>
+<body class="dark-theme">
+
+    <div class="app-container">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <img src="images/logo.svg" alt="SkillOS Logo" class="brand-logo-img">
+            </div>
+            <nav class="sidebar-menu">
+                <a href="employee-dashboard.html" class="menu-item">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="employee-profile.html" class="menu-item">
+                    <i class="fa-solid fa-circle-user"></i>
+                    <span>My Profile</span>
+                </a>
+                <a href="employee-career-path.html" class="menu-item">
+                    <i class="fa-solid fa-route"></i>
+                    <span>Career Path</span>
+                </a>
+                <a href="employee-learning.html" class="menu-item">
+                    <i class="fa-solid fa-book-open"></i>
+                    <span>Learning Modules</span>
+                </a>
+                <a href="employee-ai-coach.html" class="menu-item active">
+                    <i class="fa-solid fa-robot"></i>
+                    <span>AI Learning Coach</span>
+                </a>
+                <a href="employee-tasks.html" class="menu-item">
+                    <i class="fa-solid fa-clipboard-list"></i>
+                    <span>Assigned Tasks</span>
+                </a>
+                <a href="employee-tests.html" class="menu-item">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                    <span>Tests &amp; Quizzes</span>
+                </a>
+                <a href="employee-certificates.html" class="menu-item">
+                    <i class="fa-solid fa-award"></i>
+                    <span>Certifications</span>
+                </a>
+                <a href="employee-progress.html" class="menu-item">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span>Learning Progress</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="avatar avatar-initials" id="user-sidebar-avatar">U</div>
+                    <div class="user-info">
+                        <span class="user-name" id="user-display-email">Loading...</span>
+                        <span class="user-role" id="user-display-role">EMPLOYEE</span>
+                    </div>
+                    <button class="logout-btn" id="btn-logout" title="Sign Out">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Content Area -->
+        <div class="content-wrapper">
+            <header class="top-navbar">
+                <div class="search-bar">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" placeholder="Search tasks, roadmaps, tutorials...">
+                </div>
+                <div class="navbar-actions">
+                    <div class="sync-indicator">
+                        <span class="status-dot pulsing"></span>
+                        <span>Synced</span>
+                    </div>
+                    <button class="icon-btn" id="btn-theme-toggle">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                </div>
+            </header>
+
+            <main class="main-content">
+                <div class="section-header animate-slide-up" style="margin-bottom: 20px;">
+                    <div>
+                        <span class="text-gradient uppercase tracking-widest font-semibold text-xs">Co-pilot mentoring</span>
+                        <h1>ARIA — AI Career Coach</h1>
+                    </div>
+                </div>
+
+                <!-- Chat Box Screen Window -->
+                <div class="panel-card glassmorphic ai-coach-window animate-slide-up" style="padding: 0; overflow: hidden;">
+                    
+                    <!-- Quick Suggestions Chips -->
+                    <div class="chips-container" id="chips-box"></div>
+
+                    <!-- Messages list -->
+                    <div class="chat-messages" id="chat-messages-container">
+                        <div class="chat-bubble assistant">
+                            <p>Connecting to ARIA Co-pilot engine...</p>
+                        </div>
+                    </div>
+
+                    <!-- Chat input bar -->
+                    <div class="chat-input-bar">
+                        <input type="text" id="chat-input-box" placeholder="Ask ARIA about skill gaps, courses, or training roadmaps..." autocomplete="off">
+                        <button class="btn btn-primary" id="btn-send-chat"><i class="fa-solid fa-paper-plane"></i> Send</button>
+                    </div>
+
+                </div>
+            </main>
+        </div>
+
+    </div>
+
+    <!-- Script connection -->
+    <script type="module">
+        import './js/employee.js';
+        import { initCoach, sendMessage, loadChatHistory, QUICK_CHIPS, renderMarkdown } from './js/ai-coach.js';
+        import { computeSkillGap } from './js/app.js';
+
+        let isReplying = false;
+
+        window.addEventListener('profileSynced', async (e) => {
+            const user = e.detail.user;
+            
+            // Calculate current gaps for AI context
+            let missingSkills = [];
+            if (user.targetRole) {
+                const gaps = computeSkillGap(user.skills, user.targetRole);
+                if (gaps) missingSkills = gaps.missingRequired;
+            }
+
+            // Init coach state
+            initCoach(user.uid, {
+                name: user.name,
+                role: user.role,
+                department: user.department,
+                skills: user.skills,
+                targetRole: user.targetRole,
+                missingSkills: missingSkills
+            });
+
+            // Load logs
+            await loadChatHistory(user.uid, (history) => {
+                const container = document.getElementById('chat-messages-container');
+                container.innerHTML = '';
+
+                // First primer intro
+                appendMessageBubble('assistant', `Hello! I'm ARIA, your SkillOS Career Co-pilot. I've analyzed your profile — you're currently in **${user.department || 'your department'}** and targetting the role of **${user.targetRole || 'Professional'}**. I can help you map out skill gaps, generate customized roadmaps, or give guidance on courses and certifications. What can I do today?`);
+
+                history.forEach(log => {
+                    appendMessageBubble('user', log.message);
+                    appendMessageBubble('assistant', log.reply);
+                });
+                
+                scrollChatToBottom();
+
+                // Trigger auto prompt if assign param exists
+                setTimeout(async () => {
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const assignedSkill = urlParams.get('assign');
+                    if (assignedSkill) {
+                        const introMessage = `Hi ARIA! My CEO/leadership assigned me to learn the skill: ${assignedSkill}. Can you outline a roadmap and give me tutoring to master this?`;
+                        
+                        // Append user message
+                        appendMessageBubble('user', introMessage);
+                        scrollChatToBottom();
+                        
+                        // Query Gemini
+                        isReplying = true;
+                        const replyText = await sendMessage(introMessage);
+                        appendMessageBubble('assistant', replyText);
+                        scrollChatToBottom();
+                        isReplying = false;
+                    }
+                }, 500);
+            });
+
+            renderChips();
+        });
+
+        function renderChips() {
+            const container = document.getElementById('chips-box');
+            container.innerHTML = '';
+            
+            QUICK_CHIPS.forEach(chipText => {
+                const chip = document.createElement('div');
+                chip.className = 'chip';
+                chip.innerText = chipText;
+                chip.addEventListener('click', () => {
+                    if (isReplying) return;
+                    triggerChatSend(chipText);
+                });
+                container.appendChild(chip);
+            });
+        }
+
+        async function triggerChatSend(msg) {
+            if (!msg.trim()) return;
+            isReplying = true;
+
+            // User bubble
+            appendMessageBubble('user', msg);
+            scrollChatToBottom();
+
+            // Clear input box
+            document.getElementById('chat-input-box').value = '';
+            document.getElementById('btn-send-chat').disabled = true;
+
+            // Prep Assistant bubble placeholder
+            const container = document.getElementById('chat-messages-container');
+            const botBubble = document.createElement('div');
+            botBubble.className = 'chat-bubble assistant';
+            botBubble.innerHTML = `<span class="pulsing">ARIA is thinking...</span>`;
+            container.appendChild(botBubble);
+            scrollChatToBottom();
+
+            // Send call
+            await sendMessage(msg, 
+                // streaming chunks
+                (streamed) => {
+                    botBubble.innerHTML = renderMarkdown(streamed);
+                    scrollChatToBottom();
+                },
+                // complete
+                () => {
+                    isReplying = false;
+                    document.getElementById('btn-send-chat').disabled = false;
+                },
+                // error
+                (errText) => {
+                    botBubble.innerHTML = `<span style="color:var(--danger)"><i class="fa-solid fa-triangle-exclamation"></i> Error: ${errText}</span>`;
+                    isReplying = false;
+                    document.getElementById('btn-send-chat').disabled = false;
+                }
+            );
+        }
+
+        function appendMessageBubble(role, text) {
+            const container = document.getElementById('chat-messages-container');
+            const bubble = document.createElement('div');
+            bubble.className = `chat-bubble ${role}`;
+            bubble.innerHTML = renderMarkdown(text);
+            container.appendChild(bubble);
+        }
+
+        function scrollChatToBottom() {
+            const container = document.getElementById('chat-messages-container');
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // Bind form buttons
+        document.getElementById('btn-send-chat').addEventListener('click', () => {
+            const txt = document.getElementById('chat-input-box').value;
+            triggerChatSend(txt);
+        });
+
+        document.getElementById('chat-input-box').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                const txt = document.getElementById('chat-input-box').value;
+                triggerChatSend(txt);
+            }
+        });
+    </script>
+</body>
+</html>

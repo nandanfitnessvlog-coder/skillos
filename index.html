@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="SkillOS — Enterprise AI Workforce Learning & Skill Development Platform. Close competency gaps, map career progression paths, and accelerate talent readiness.">
+    <title>SkillOS | AI Workforce Learning & Skills Development Platform</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Style Sheets -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/portal.css">
+</head>
+
+<body class="dark-theme">
+
+    <!-- Background decorative glows -->
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+
+    <!-- Navigation Header -->
+    <header class="landing-nav">
+        <a href="#" class="brand">
+            <img src="images/logo-light.svg" alt="SkillOS Logo" class="brand-logo-img">
+        </a>
+        <nav class="nav-links">
+            <a href="#about">About</a>
+            <a href="#features">Features</a>
+            <a href="#benefits">Benefits</a>
+            <a href="#faq">FAQ</a>
+            <a href="#contact">Contact</a>
+            <button class="icon-btn" id="btn-theme-toggle" aria-label="Toggle theme">
+                <i class="fa-solid fa-moon"></i>
+            </button>
+            <a href="portal.html" class="btn btn-primary">Enter Portal</a>
+        </nav>
+    </header>
+
+    <!-- SECTION 1: HERO BANNER -->
+    <section class="landing-sec hero-sec" id="hero">
+        <div class="hero-badge animate-slide-up">
+            <i class="fa-solid fa-sparkles text-gradient"></i> AI-POWERED ENTERPRISE CAPABILITY ORCHESTRATION
+        </div>
+        <h1 class="animate-slide-up">Next-Gen workforce planning &amp; <br><span class="text-gradient">skill development
+                co-pilot</span></h1>
+        <p class="animate-slide-up">SkillOS automates talent diagnostic mapping, predicts career advancement paths, and
+            powers personalized upskilling roadmaps via Gemini AI.</p>
+        <div class="animate-slide-up" style="display: flex; gap: 16px;">
+            <a href="portal.html" class="btn btn-primary btn-lg" style="padding: 14px 28px; font-size: 16px;">
+                <i class="fa-solid fa-right-to-bracket"></i> Enter Portal
+            </a>
+            <a href="#about" class="btn btn-secondary" style="padding: 14px 28px; font-size: 16px;">
+                Learn More
+            </a>
+        </div>
+    </section>
+
+    <!-- SECTION 2: ABOUT SKILLOS -->
+    <section class="landing-sec split-sec" id="about">
+        <div class="content-side">
+            <span class="text-gradient uppercase tracking-widest font-semibold text-xs">Architected for SaaS
+                Enterprise</span>
+            <h2>Bridging human capability &amp; operational success</h2>
+            <p>SkillOS is the ultimate workforce engine designed to identify skill gaps, provide personalized learning
+                coaching via Gemini, and assist managers, L&D admins, and C-Suite executives in talent readiness and
+                growth forecasting.</p>
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <i class="fa-solid fa-circle-check text-gradient-secondary" style="font-size: 18px;"></i>
+                    <span>Close structural talent gaps automatically.</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <i class="fa-solid fa-circle-check text-gradient-secondary" style="font-size: 18px;"></i>
+                    <span>Real-time talent deployment indexes.</span>
+                </div>
+            </div>
+        </div>
+        <div class="visual-side">
+            <div class="glassmorphic-visual text-center">
+                <i class="fa-solid fa-cubes-stacked text-gradient" style="font-size: 64px; margin-bottom: 20px;"></i>
+                <h3>Integrates directly with HR tools</h3>
+                <p style="margin-top: 10px; font-size: 14px; color: var(--text-secondary);">Seamless data syncing with
+                    Workday, SAP SuccessFactors, and Azure AD for instant talent diagnostics.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 3: FEATURES -->
+    <section class="landing-sec" id="features">
+        <div class="sec-header">
+            <span class="text-gradient uppercase tracking-wider font-semibold text-xs">Capabilities</span>
+            <h2>Core Platform Ecosystem</h2>
+            <p>Empowering employees, managers, and executives within a single glassmorphic workspace.</p>
+        </div>
+        <div class="grid-cards">
+            <!-- Feature: AI Learning Coach -->
+            <div class="showcase-card glassmorphic">
+                <div class="icon-box"><i class="fa-solid fa-robot"></i></div>
+                <h3>AI Learning Coach (ARIA)</h3>
+                <p>Personalized Gemini AI mentor helping employees close gap targets with custom lesson notes, study
+                    materials, and certification routes.</p>
+            </div>
+            <!-- Feature: Skill Gap Mapping -->
+            <div class="showcase-card glassmorphic">
+                <div class="icon-box"><i class="fa-solid fa-arrows-split-up-and-left"></i></div>
+                <h3>Skill Gap Mapping</h3>
+                <p>Compare personal skill levels against required role competencies. Instantly identify missing skills
+                    and readiness scores.</p>
+            </div>
+            <!-- Feature: Career Growth -->
+            <div class="showcase-card glassmorphic">
+                <div class="icon-box"><i class="fa-solid fa-route"></i></div>
+                <h3>Career Path Engine</h3>
+                <p>Simulate career trajectories, showing promotion requirements, salary growth potentials, and custom
+                    training timelines.</p>
+            </div>
+            <!-- Feature: Workforce Analytics -->
+            <div class="showcase-card glassmorphic">
+                <div class="icon-box"><i class="fa-solid fa-chart-line"></i></div>
+                <h3>Workforce Analytics</h3>
+                <p>Real-time analytics for HR leaders to trace overall organization readiness, training ROI, and
+                    succession plans.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 4: WHY SKILLOS -->
+    <section class="landing-sec split-sec" id="why-skillos">
+        <div class="visual-side">
+            <div class="glassmorphic-visual" style="display: flex; flex-direction: column; gap: 16px;">
+                <div
+                    style="background: rgba(99,102,241,0.06); padding: 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+                    <strong>Traditional LMS:</strong> Fragmented courses, low engagement, manual skill assessment.
+                </div>
+                <div
+                    style="background: rgba(16,185,129,0.08); padding: 16px; border-radius: var(--radius-sm); border: 1px solid rgba(16,185,129,0.2);">
+                    <strong>SkillOS Engine:</strong> Dynamic gap analytics, automated AI learning paths, ROI tracking.
+                </div>
+            </div>
+        </div>
+        <div class="content-side">
+            <span class="text-gradient uppercase tracking-wider font-semibold text-xs">Comparison</span>
+            <h2>Why modern companies choose SkillOS</h2>
+            <p>Traditional corporate learning is broken — employees browse massive course directories without clear
+                targets. SkillOS targets upskilling specifically to fill current enterprise role openings, boosting
+                operational efficiency by 40%.</p>
+        </div>
+    </section>
+
+    <!-- SECTION 5: BENEFITS -->
+    <section class="landing-sec" id="benefits">
+        <div class="sec-header">
+            <span class="text-gradient uppercase tracking-wider font-semibold text-xs">Benefits</span>
+            <h2>Unlocking Enterprise Growth</h2>
+            <p>Driving high-fidelity business results through smart skill tracking.</p>
+        </div>
+        <div class="grid-cards">
+            <div class="showcase-card glassmorphic" style="border-top: 4px solid var(--primary);">
+                <h3>92% Completion</h3>
+                <p>Interactive AI roadmaps keep learners active compared to static legacy video courses.</p>
+            </div>
+            <div class="showcase-card glassmorphic" style="border-top: 4px solid var(--secondary);">
+                <h3>40% Faster Upskilling</h3>
+                <p>By focusing strictly on skill gaps, training timelines are cut in half.</p>
+            </div>
+            <div class="showcase-card glassmorphic" style="border-top: 4px solid var(--warning);">
+                <h3>3.4x Training ROI</h3>
+                <p>Detailed performance charts prove the revenue impact of your skill investments.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 6: TESTIMONIALS -->
+    <section class="landing-sec" id="testimonials" style="background: var(--bg-secondary);">
+        <div class="sec-header">
+            <span class="text-gradient uppercase tracking-wider font-semibold text-xs">Social Proof</span>
+            <h2>Trusted by Leaders</h2>
+        </div>
+        <div class="grid-cards">
+            <div class="showcase-card glassmorphic">
+                <p style="font-style: italic;">"SkillOS transformed how we train our engineering departments. The skill
+                    gap heatmaps are a game changer for executive planning."</p>
+                <div style="display: flex; align-items: center; gap: 12px; margin-top: 15px;">
+                    <div
+                        style="width: 40px; height: 40px; border-radius: 50%; background: #a855f7; display: flex; align-items: center; justify-content: center; font-weight: bold; color: white;">
+                        MC</div>
+                    <div>
+                        <h4 style="font-size: 14px;">Marcus Chen</h4>
+                        <span style="font-size: 11px; color: var(--text-muted);">VP of Engineering, CloudCore</span>
+                    </div>
+                </div>
+            </div>
+            <div class="showcase-card glassmorphic">
+                <p style="font-style: italic;">"With ARIA, our employees don't have to wait for HR. They build their own
+                    transition timelines and close their gaps autonomously."</p>
+                <div style="display: flex; align-items: center; gap: 12px; margin-top: 15px;">
+                    <div
+                        style="width: 40px; height: 40px; border-radius: 50%; background: #10b981; display: flex; align-items: center; justify-content: center; font-weight: bold; color: white;">
+                        SJ</div>
+                    <div>
+                        <h4 style="font-size: 14px;">Sarah Jenkins</h4>
+                        <span style="font-size: 11px; color: var(--text-muted);">CHRO, AlphaGroup</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 7: FAQ -->
+    <section class="landing-sec" id="faq">
+        <div class="sec-header">
+            <span class="text-gradient uppercase tracking-wider font-semibold text-xs">Help Center</span>
+            <h2>Frequently Asked Questions</h2>
+        </div>
+        <div class="faq-accordion">
+            <div class="faq-item glassmorphic active">
+                <button class="faq-question">
+                    <span>How does the AI Learning Coach generate lessons?</span>
+                    <i class="fa-solid fa-chevron-down"></i>
+                </button>
+                <div class="faq-answer">
+                    ARIA reads the user's specific skill gap (e.g. SQL, Docker) and prompts Google Gemini AI to return
+                    structured topic materials, timelines, coding projects, and quizzes.
+                </div>
+            </div>
+            <div class="faq-item glassmorphic">
+                <button class="faq-question">
+                    <span>Can we link SkillOS with our existing HR platform?</span>
+                    <i class="fa-solid fa-chevron-down"></i>
+                </button>
+                <div class="faq-answer">
+                    Yes! SkillOS supports REST integrations to pull employee listings and push achievement records back
+                    to platforms like Workday.
+                </div>
+            </div>
+            <div class="faq-item glassmorphic">
+                <button class="faq-question">
+                    <span>Is there support for custom corporate licensing?</span>
+                    <i class="fa-solid fa-chevron-down"></i>
+                </button>
+                <div class="faq-answer">
+                    Certainly. We offer tier setups matching user sizing from 50 to 5000+ employees. Reach out via our
+                    contact panel.
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 8: CONTACT -->
+    <section class="landing-sec" id="contact">
+        <div class="contact-form glassmorphic">
+            <h3>Get in touch with an expert</h3>
+            <form onsubmit="event.preventDefault(); alert('Message sent successfully!');">
+                <div class="form-group">
+                    <label for="contact-name">Name</label>
+                    <input type="text" id="contact-name" class="custom-input" placeholder="Jane Smith" required>
+                </div>
+                <div class="form-group">
+                    <label for="contact-email">Corporate Email</label>
+                    <input type="email" id="contact-email" class="custom-input" placeholder="name@company.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="contact-msg">Message</label>
+                    <textarea id="contact-msg" class="custom-input" style="height: 100px; resize: none;"
+                        placeholder="Explain your enterprise requirements..." required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Send Inquiry</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="landing-footer">
+        <div class="footer-top">
+            <div class="footer-brand">
+                <div class="logo">
+                    <img src="images/logo.svg" alt="SkillOS Logo" class="brand-logo-img">
+                </div>
+                <p>The AI-powered Enterprise Skills Co-pilot to map corporate capabilities and accelerate organizational
+                    readiness.</p>
+            </div>
+            <div class="footer-links">
+                <div class="footer-column">
+                    <h4>Platform</h4>
+                    <a href="#about">About Us</a>
+                    <a href="#features">Features</a>
+                    <a href="portal.html">Enter Portal</a>
+                </div>
+                <div class="footer-column">
+                    <h4>Legal</h4>
+                    <a href="#">Privacy Policy</a>
+                    <a href="#">Terms of Service</a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>© 2026 SkillOS Technologies Inc. All rights reserved.</span>
+            <span>Made with <i class="fa-solid fa-heart" style="color: var(--danger)"></i> for Enterprise Growth</span>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script type="module">
+        import { initTheme, toggleTheme } from './js/app.js';
+
+        // Init theme
+        initTheme();
+
+        const btnTheme = document.getElementById('btn-theme-toggle');
+        btnTheme.addEventListener('click', () => {
+            toggleTheme(btnTheme);
+        });
+
+        // FAQ accordion interactivity
+        const faqItems = document.querySelectorAll('.faq-item');
+        faqItems.forEach(item => {
+            const questionBtn = item.querySelector('.faq-question');
+            questionBtn.addEventListener('click', () => {
+                const isActive = item.classList.contains('active');
+                faqItems.forEach(i => i.classList.remove('active'));
+                if (!isActive) item.classList.add('active');
+            });
+        });
+    </script>
+</body>
+
+</html>

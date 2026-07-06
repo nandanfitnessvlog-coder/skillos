@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillOS | L&D Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Icons & Charts -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Style Sheets -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body class="dark-theme">
+
+    <div class="app-container">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <img src="images/logo.svg" alt="SkillOS Logo" class="brand-logo-img">
+            </div>
+            <nav class="sidebar-menu">
+                <a href="ld-dashboard.html" class="menu-item active">
+                    <i class="fa-solid fa-gauge-high"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="ld-learning.html" class="menu-item">
+                    <i class="fa-solid fa-square-plus"></i>
+                    <span>Manage Courses</span>
+                </a>
+                <a href="ld-add-people.html" class="menu-item">
+                    <i class="fa-solid fa-user-plus"></i>
+                    <span>Add People</span>
+                </a>
+                <a href="ld-directory.html" class="menu-item">
+                    <i class="fa-solid fa-users"></i>
+                    <span>Performance & Directory</span>
+                </a>
+                <a href="ld-assign-task.html" class="menu-item">
+                    <i class="fa-solid fa-tasks"></i>
+                    <span>Assign Tasks</span>
+                </a>
+                <a href="view-employee-skills.html" class="menu-item">
+                    <i class="fa-solid fa-brain"></i>
+                    <span>View Employee Skills</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="avatar avatar-initials" id="user-sidebar-avatar" style="background-color: var(--secondary);">L</div>
+                    <div class="user-info">
+                        <span class="user-name" id="user-display-email">Loading...</span>
+                        <span class="user-role">L&amp;D COORDINATOR</span>
+                    </div>
+                    <button class="logout-btn" id="btn-logout" title="Sign Out">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Content Area -->
+        <div class="content-wrapper">
+            <header class="top-navbar">
+                <div class="search-bar">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" placeholder="Search employees, lessons, plans...">
+                </div>
+                <div class="navbar-actions">
+                    <div class="sync-indicator">
+                        <span class="status-dot pulsing"></span>
+                        <span>Active Connection</span>
+                    </div>
+                    <button class="icon-btn" id="btn-theme-toggle">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                </div>
+            </header>
+
+            <main class="main-content">
+                <div class="section-header animate-slide-up">
+                    <div>
+                        <span class="text-gradient uppercase tracking-widest font-semibold text-xs">Analytics Suite</span>
+                        <h1>L&amp;D Capability Command</h1>
+                    </div>
+                </div>
+
+                <!-- Stats summary grid -->
+                <div class="metrics-grid animate-slide-up">
+                    <div class="metric-card glassmorphic">
+                        <div class="metric-icon" style="color: var(--secondary); background: rgba(16,185,129,0.1);"><i class="fa-solid fa-users"></i></div>
+                        <div class="metric-data">
+                            <span class="metric-title">Active Learners</span>
+                            <h2 class="metric-value" id="stat-total-learners">0</h2>
+                        </div>
+                    </div>
+                    <div class="metric-card glassmorphic">
+                        <div class="metric-icon" style="color: var(--primary); background: rgba(99,102,241,0.1);"><i class="fa-solid fa-book-bookmark"></i></div>
+                        <div class="metric-data">
+                            <span class="metric-title">Published Courses</span>
+                            <h2 class="metric-value" id="stat-total-courses">0</h2>
+                        </div>
+                    </div>
+                    <div class="metric-card glassmorphic">
+                        <div class="metric-icon" style="color: var(--warning); background: rgba(245,158,11,0.1);"><i class="fa-solid fa-award"></i></div>
+                        <div class="metric-data">
+                            <span class="metric-title">Certificates Approved</span>
+                            <h2 class="metric-value" id="stat-total-certs">0</h2>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="layout-grid animate-slide-up" style="grid-template-columns: 2fr 1fr;">
+                    
+                    <!-- Left: Recent learners and targets -->
+                    <div class="panel-card glassmorphic">
+                        <h3>Employee Training Status</h3>
+                        <div class="data-table-wrapper">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Department</th>
+                                        <th>Target Role</th>
+                                        <th>Progress</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="employees-table-body">
+                                    <tr>
+                                        <td colspan="4" style="text-align: center; color: var(--text-secondary);">Listening for student profiles...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Right: Department breakdown capabilities -->
+                    <div class="panel-card glassmorphic">
+                        <h3>Department Competency Scores</h3>
+                        <div style="height: 250px; position: relative;">
+                            <canvas id="dept-score-bar"></canvas>
+                        </div>
+                    </div>
+
+                </div>
+            </main>
+        </div>
+
+    </div>
+
+    <!-- Script connection -->
+    <script type="module">
+        import './js/ld.js';
+        import { drawBarChart } from './js/charts.js';
+        import { db } from './firebase/firebase-config.js';
+        import { collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        let barChart = null;
+        let globalEmployees = [];
+        let globalDepartments = [];
+
+        window.addEventListener('ldDepartmentsUpdated', (e) => {
+            globalDepartments = e.detail.departments;
+            recalculateLdMetrics();
+        });
+
+        window.addEventListener('employeesUpdated', async (e) => {
+            globalEmployees = e.detail.employees;
+            document.getElementById('stat-total-learners').innerText = globalEmployees.length;
+
+            // Render table rows
+            const body = document.getElementById('employees-table-body');
+            if (body) {
+                body.innerHTML = '';
+                if (globalEmployees.length === 0) {
+                    body.innerHTML = '<tr><td colspan="4" style="text-align:center;">No employees enrolled yet.</td></tr>';
+                }
+                globalEmployees.forEach(emp => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td><strong>${emp.name}</strong><br><span style="font-size:11px;color:var(--text-muted);">${emp.email}</span></td>
+                        <td>${emp.department ? emp.department.toUpperCase() : 'GENERAL'}</td>
+                        <td>${emp.targetRole || 'Not Set'}</td>
+                        <td><span class="badge" style="background:rgba(16,185,129,0.15); color:var(--secondary);">${emp.learningProgress || 0}%</span></td>
+                    `;
+                    body.appendChild(tr);
+                });
+            }
+
+            // Update stats indices
+            try {
+                const coursesSnap = await getDocs(collection(db, 'courses'));
+                document.getElementById('stat-total-courses').innerText = coursesSnap.size;
+
+                const certSnap = await getDocs(collection(db, 'certificates'));
+                document.getElementById('stat-total-certs').innerText = certSnap.size;
+            } catch (err) {
+                console.error(err);
+            }
+
+            recalculateLdMetrics();
+        });
+
+        function recalculateLdMetrics() {
+            const deptEmployees = {};
+            globalDepartments.forEach(d => {
+                deptEmployees[d.id] = [];
+            });
+
+            globalEmployees.forEach(emp => {
+                let readiness = emp.learningProgress || 0;
+                const dept = (emp.department || '').toLowerCase();
+                if (deptEmployees[dept]) {
+                    deptEmployees[dept].push(readiness);
+                }
+            });
+
+            // Draw capability chart dynamically
+            const labels = globalDepartments.map(d => d.name);
+            const data = globalDepartments.map(d => {
+                const scores = deptEmployees[d.id] || [];
+                return scores.length > 0 ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0;
+            });
+
+            if (barChart) barChart.destroy();
+            if (globalDepartments.length > 0) {
+                barChart = drawBarChart('dept-score-bar', labels, data, 'Readiness Index', true);
+            }
+        }
+    </script>
+</body>
+</html>

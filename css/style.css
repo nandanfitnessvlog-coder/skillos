@@ -1,0 +1,297 @@
+/* ==========================================================================
+   SkillOS Core Stylesheet (css/style.css)
+   Green and White Theme configuration (Pure Light Mode).
+   ========================================================================== */
+
+:root {
+    /* Color Palette - White and Green Only */
+    --primary: #10b981; /* Emerald Green */
+    --primary-hover: #059669;
+    --primary-gradient: linear-gradient(135deg, #10b981 0%, #34d399 100%);
+    --secondary: #059669;
+    --secondary-hover: #047857;
+    --secondary-gradient: linear-gradient(135deg, #059669 0%, #10b981 100%);
+    --warning: #34d399; /* Mint light green */
+    --danger: #064e3b; /* Dark forest green */
+    --info: #6ee7b7; /* Very light mint green */
+
+    /* Typography */
+    --font-primary: 'Inter', sans-serif;
+    --font-heading: 'Outfit', sans-serif;
+
+    /* Spacing & Borders */
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 18px;
+    --radius-full: 9999px;
+    --transition-fast: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-normal: 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+
+    /* Theme variables - Force Light Mode (White & Green) */
+    --bg-primary: #ffffff;
+    --bg-secondary: #f0fdf4; /* Mint white */
+    --bg-card: rgba(255, 255, 255, 0.85);
+    --border-color: rgba(16, 185, 129, 0.2);
+    --border-glow: rgba(16, 185, 129, 0.1);
+    --text-primary: #062f1d; /* Deep Forest text */
+    --text-secondary: #0f5132;
+    --text-muted: #198754;
+    --glass-blur: blur(16px);
+    --shadow-main: 0 8px 32px 0 rgba(16, 185, 129, 0.08);
+    --shadow-hover: 0 12px 40px 0 rgba(16, 185, 129, 0.15);
+    --input-bg: rgba(255, 255, 255, 0.95);
+    --input-focus: rgba(16, 185, 129, 0.2);
+    --sidebar-width: 260px;
+}
+
+/* Hide theme toggler since dark mode is removed */
+#btn-theme-toggle {
+    display: none !important;
+}
+
+/* Global Reset */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: var(--font-primary);
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+    line-height: 1.5;
+    transition: background-color var(--transition-normal), color var(--transition-normal);
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+    transition: color var(--transition-fast);
+}
+
+button {
+    font-family: var(--font-primary);
+    cursor: pointer;
+    border: none;
+    outline: none;
+    background: none;
+    transition: all var(--transition-fast);
+}
+
+input, select, textarea {
+    font-family: var(--font-primary);
+    border: none;
+    outline: none;
+    background: none;
+}
+
+/* Glassmorphism Utility */
+.glassmorphic {
+    background: var(--bg-card);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-main);
+    border-radius: var(--radius-md);
+    transition: transform var(--transition-normal), box-shadow var(--transition-normal), border var(--transition-normal);
+}
+
+.glassmorphic:hover {
+    box-shadow: var(--shadow-hover);
+    border-color: var(--primary);
+}
+
+/* Custom Text Gradient */
+.text-gradient {
+    background: var(--primary-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.text-gradient-secondary {
+    background: var(--secondary-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* Interactive Buttons */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 500;
+    border-radius: var(--radius-sm);
+    transition: all var(--transition-fast);
+}
+
+.btn-primary {
+    background: var(--primary-gradient);
+    color: #ffffff;
+    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4);
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(16, 185, 129, 0.6);
+}
+
+.btn-secondary {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+}
+
+.btn-secondary:hover {
+    border-color: var(--primary);
+    background: rgba(16, 185, 129, 0.1);
+}
+
+.btn-danger {
+    background: var(--danger);
+    color: #ffffff;
+    box-shadow: 0 4px 14px rgba(6, 78, 59, 0.4);
+}
+
+.btn-danger:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(6, 78, 59, 0.6);
+}
+
+/* Form Controls */
+.form-group {
+    margin-bottom: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.form-group label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+}
+
+.input-icon-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.input-icon-wrapper i {
+    position: absolute;
+    left: 14px;
+    color: var(--text-muted);
+}
+
+.custom-input {
+    width: 100%;
+    background: var(--input-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px 12px 40px;
+    color: var(--text-primary);
+    font-size: 14px;
+    transition: all var(--transition-fast);
+}
+
+.custom-input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--input-focus);
+}
+
+/* Status Badges - All green/white theme */
+.badge {
+    display: inline-block;
+    padding: 4px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    border-radius: var(--radius-full);
+}
+
+.badge-employee { background: rgba(16, 185, 129, 0.15); color: #10b981; }
+.badge-manager { background: rgba(5, 150, 105, 0.15); color: #059669; }
+.badge-teamlead { background: rgba(5, 150, 105, 0.15); color: #059669; }
+.badge-admin { background: rgba(4, 120, 87, 0.15); color: #047857; }
+.badge-ld { background: rgba(16, 185, 129, 0.2); color: #10b981; }
+.badge-chro { background: rgba(52, 211, 153, 0.15); color: #34d399; }
+.badge-ceo { background: rgba(110, 231, 183, 0.15); color: #6ee7b7; }
+
+/* Dynamic Background Glows - Sage/Emerald tints */
+.bg-glow {
+    position: fixed;
+    width: 300px;
+    height: 300px;
+    border-radius: 50%;
+    filter: blur(120px);
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.35;
+}
+
+.bg-glow-1 {
+    top: 10%;
+    left: 15%;
+    background: rgba(16, 185, 129, 0.1);
+}
+
+.bg-glow-2 {
+    bottom: 15%;
+    right: 10%;
+    background: rgba(52, 211, 153, 0.1);
+}
+
+/* Animations */
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-slide-up {
+    animation: slideUp var(--transition-normal) forwards;
+}
+
+/* Custom Confirmation Modal */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+}
+
+.modal-content {
+    max-width: 480px;
+    width: 90%;
+    padding: 24px;
+}
+
+/* Brand Logo Image styles */
+.brand-logo-img {
+    height: 38px;
+    width: auto;
+    object-fit: contain;
+}

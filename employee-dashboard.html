@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillOS | Employee Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Icons & Charts -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Style Sheets -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body class="dark-theme">
+
+    <div class="app-container">
+        
+        <!-- Sidebar Menu Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <img src="images/logo.svg" alt="SkillOS Logo" class="brand-logo-img">
+            </div>
+            
+            <nav class="sidebar-menu">
+                <a href="employee-dashboard.html" class="menu-item active">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="employee-profile.html" class="menu-item">
+                    <i class="fa-solid fa-circle-user"></i>
+                    <span>My Profile</span>
+                </a>
+                <a href="employee-career-path.html" class="menu-item">
+                    <i class="fa-solid fa-route"></i>
+                    <span>Career Path</span>
+                </a>
+                <a href="employee-learning.html" class="menu-item">
+                    <i class="fa-solid fa-book-open"></i>
+                    <span>Learning Modules</span>
+                </a>
+                <a href="employee-ai-coach.html" class="menu-item">
+                    <i class="fa-solid fa-robot"></i>
+                    <span>AI Learning Coach</span>
+                </a>
+                <a href="employee-tasks.html" class="menu-item">
+                    <i class="fa-solid fa-clipboard-list"></i>
+                    <span>Assigned Tasks</span>
+                </a>
+                <a href="employee-tests.html" class="menu-item">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                    <span>Tests &amp; Quizzes</span>
+                </a>
+                <a href="employee-certificates.html" class="menu-item">
+                    <i class="fa-solid fa-award"></i>
+                    <span>Certifications</span>
+                </a>
+                <a href="employee-progress.html" class="menu-item">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span>Learning Progress</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="avatar avatar-initials" id="user-sidebar-avatar">U</div>
+                    <div class="user-info">
+                        <span class="user-name" id="user-display-email">Loading...</span>
+                        <span class="user-role" id="user-display-role">EMPLOYEE</span>
+                    </div>
+                    <button class="logout-btn" id="btn-logout" title="Sign Out">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace content -->
+        <div class="content-wrapper">
+            
+            <!-- Navbar Action Headers -->
+            <header class="top-navbar">
+                <div class="search-bar">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" placeholder="Search tasks, roadmaps, tutorials...">
+                </div>
+                <div class="navbar-actions">
+                    <div class="sync-indicator">
+                        <span class="status-dot pulsing"></span>
+                        <span>Synced</span>
+                    </div>
+                    <button class="icon-btn" id="btn-theme-toggle">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dashboard Modules -->
+            <main class="main-content">
+                <div class="section-header animate-slide-up">
+                    <div>
+                        <span class="text-gradient uppercase tracking-widest font-semibold text-xs">Command Center</span>
+                        <h1>Employee Portal Dashboard</h1>
+                    </div>
+                    <div>
+                        <a href="employee-learning.html" class="btn btn-primary"><i class="fa-solid fa-play"></i> Resume Lessons</a>
+                    </div>
+                </div>
+
+                <!-- Numerical metrics blocks -->
+                <div class="metrics-grid animate-slide-up">
+                    <div class="metric-card glassmorphic">
+                        <div class="metric-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                        <div class="metric-data">
+                            <span class="metric-title">Target Readiness</span>
+                            <h2 class="metric-value" id="metric-readiness">0%</h2>
+                        </div>
+                    </div>
+                    <div class="metric-card glassmorphic">
+                        <div class="metric-icon" style="color: var(--secondary); background: rgba(16,185,129,0.1);"><i class="fa-solid fa-bolt"></i></div>
+                        <div class="metric-data">
+                            <span class="metric-title">My Current Skills</span>
+                            <h2 class="metric-value" id="metric-skills">0</h2>
+                        </div>
+                    </div>
+                    <div class="metric-card glassmorphic">
+                        <div class="metric-icon" style="color: var(--danger); background: rgba(239,68,68,0.1);"><i class="fa-solid fa-circle-exclamation"></i></div>
+                        <div class="metric-data">
+                            <span class="metric-title">Identified Gaps</span>
+                            <h2 class="metric-value" id="metric-gaps">0</h2>
+                        </div>
+                    </div>
+                    <div class="metric-card glassmorphic">
+                        <div class="metric-icon" style="color: var(--warning); background: rgba(245,158,11,0.1);"><i class="fa-solid fa-award"></i></div>
+                        <div class="metric-data">
+                            <span class="metric-title">Certifications</span>
+                            <h2 class="metric-value" id="metric-certs">0</h2>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Multi layout split display -->
+                <div class="layout-grid animate-slide-up">
+                    
+                    <!-- Left: Skill Radar & Progress -->
+                    <div class="panel-card glassmorphic">
+                        <h3>Competency Alignment Map</h3>
+                        <div style="height: 300px; position: relative;">
+                            <canvas id="skill-gap-radar"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Right: Quick actions panel -->
+                    <div class="panel-card glassmorphic" style="display: flex; flex-direction: column; gap: 16px;">
+                        <h3>Active Career Target</h3>
+                        <div style="background: rgba(255, 255, 255, 0.03); padding: 20px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+                            <span style="font-size: 11px; text-transform: uppercase; color: var(--text-muted);">Current Target Role</span>
+                            <h4 id="display-target-role" style="font-size: 18px; margin-top: 4px;">Not Chosen</h4>
+                            <p id="display-career-goal" style="font-size: 13px; color: var(--text-secondary); margin-top: 6px;">Setup your target role in profile to generate custom AI paths.</p>
+                        </div>
+                        <a href="employee-profile.html" class="btn btn-secondary" style="width: 100%; text-align: center;">
+                            <i class="fa-solid fa-gears"></i> Configure Career Path
+                        </a>
+                        
+                        <!-- Leadership Assignments -->
+                        <div style="margin-top: 10px; border-top: 1px solid var(--border-color); padding-top: 15px;">
+                            <h4 style="font-size: 13px; margin-bottom: 10px;"><i class="fa-solid fa-clipboard-list" style="color: var(--primary); margin-right: 8px;"></i>Assigned Skills to Learn</h4>
+                            <div id="assigned-tasks-list" style="display: flex; flex-direction: column; gap: 8px; font-size: 12px;">
+                                <p style="color: var(--text-secondary); font-style: italic;">No skills assigned by CEO or leadership.</p>
+                            </div>
+                        </div>
+
+                        <a href="employee-ai-coach.html" class="btn btn-secondary" style="width: 100%; text-align: center;">
+                            <i class="fa-solid fa-comments"></i> Consulting ARIA AI
+                        </a>
+                    </div>
+
+                </div>
+
+                <!-- Messages & Notifications Row -->
+                <div class="layout-grid animate-slide-up" style="grid-template-columns: 1fr; gap: 24px; margin-top: 24px;">
+                    <div class="panel-card glassmorphic" style="padding: 20px;">
+                        <h3><i class="fa-solid fa-bell" style="color: var(--secondary); margin-right: 8px;"></i>Broadcasts & Announcements</h3>
+                        <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 12px;">Real-time broadcasts from your Team Lead, L&D Coordinators, and system notifications.</p>
+                        
+                        <div id="notifications-feed" style="max-height: 200px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;">
+                            <div style="text-align: center; color: var(--text-muted); font-size: 12px; padding: 10px;">No new alerts.</div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+    </div>
+
+    <!-- Script coordination -->
+    <script type="module">
+        import { acquireAssignedSkill } from './js/employee.js';
+        import { drawSkillRadarChart } from './js/charts.js';
+        import { computeSkillGap } from './js/app.js';
+        import { db } from './firebase/firebase-config.js';
+        import { collection, getDocs, query, where, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        
+        let radarChart = null;
+
+        window.addEventListener('profileSynced', async (e) => {
+            const user = e.detail.user;
+            const roadmap = e.detail.roadmap;
+
+            setupNotificationsFeed(user.uid);
+
+            // Update Metrics Cards
+            document.getElementById('metric-skills').innerText = (user.skills || []).length;
+            
+            if (user.targetRole) {
+                document.getElementById('display-target-role').innerText = user.targetRole;
+                document.getElementById('display-career-goal').innerText = user.careerGoal || 'Upskilling to match target requirements.';
+                
+                // Gap analysis
+                const gaps = computeSkillGap(user.skills || [], user.targetRole);
+                if (gaps) {
+                    document.getElementById('metric-readiness').innerText = `${gaps.readiness}%`;
+                    document.getElementById('metric-gaps').innerText = gaps.missingRequired.length;
+
+                    // Draw Radar map
+                    const labels = gaps.required;
+                    const currentLevels = labels.map(l => (user.skills || []).includes(l) ? 5 : 1);
+                    const targetLevels = labels.map(l => 5);
+
+                    if (radarChart) radarChart.destroy();
+                    radarChart = drawSkillRadarChart('skill-gap-radar', labels, currentLevels, targetLevels, true);
+                }
+            } else {
+                document.getElementById('metric-readiness').innerText = '0%';
+                document.getElementById('metric-gaps').innerText = '0';
+            }
+
+            // Update Assigned Skills Target
+            const tasksListContainer = document.getElementById('assigned-tasks-list');
+            if (tasksListContainer) {
+                tasksListContainer.innerHTML = '';
+                const assignedSkills = user.assignedSkills || [];
+                if (assignedSkills.length === 0) {
+                    tasksListContainer.innerHTML = '<p style="color: var(--text-secondary); font-style: italic;">No skills assigned by CEO or leadership.</p>';
+                } else {
+                    assignedSkills.forEach(skill => {
+                        const taskRow = document.createElement('div');
+                        taskRow.style.cssText = `
+                            display: flex;
+                            align-items: center;
+                            justify-content: space-between;
+                            background: rgba(16, 185, 129, 0.04);
+                            padding: 8px 12px;
+                            border-radius: var(--radius-sm);
+                            border: 1px solid var(--border-color);
+                            margin-bottom: 6px;
+                        `;
+                        taskRow.innerHTML = `
+                            <span><strong>${skill}</strong></span>
+                            <div style="display:flex; gap:6px;">
+                                <a href="employee-ai-coach.html?assign=${encodeURIComponent(skill)}" class="btn btn-secondary btn-sm" style="padding: 4px 8px; font-size:11px; margin:0; width:auto; text-align:center;">
+                                    <i class="fa-solid fa-comments"></i> AI Coach
+                                </a>
+                                <button class="btn btn-primary btn-sm btn-mark-acquired" data-skill="${skill}" style="padding: 4px 8px; font-size:11px; margin:0; width:auto; text-align:center;">
+                                    <i class="fa-solid fa-check"></i> Done
+                                </button>
+                            </div>
+                        `;
+                        
+                        // Action listener
+                        taskRow.querySelector('.btn-mark-acquired').addEventListener('click', async (e) => {
+                            const btn = e.currentTarget;
+                            btn.disabled = true;
+                            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i>`;
+                            await acquireAssignedSkill(skill);
+                        });
+                        
+                        tasksListContainer.appendChild(taskRow);
+                    });
+                }
+            }
+
+            // Certs count query
+            try {
+                const q = query(collection(db, 'certificates'), where('uid', '==', user.uid));
+                const snap = await getDocs(q);
+                document.getElementById('metric-certs').innerText = snap.size;
+            } catch (err) {
+                console.error("Certs query failed:", err);
+            }
+        });
+
+        function setupNotificationsFeed(uid) {
+            const q = query(
+                collection(db, 'notifications'),
+                where('userId', '==', uid)
+            );
+            onSnapshot(q, (snapshot) => {
+                const list = [];
+                snapshot.forEach(docSnap => {
+                    list.push(docSnap.data());
+                });
+                list.sort((a, b) => (b.timestamp?.seconds || 0) - (a.timestamp?.seconds || 0));
+
+                const feed = document.getElementById('notifications-feed');
+                if (list.length === 0) {
+                    feed.innerHTML = '<div style="text-align: center; color: var(--text-muted); font-size: 12px; padding: 10px;">No new broadcasts or alerts.</div>';
+                } else {
+                    feed.innerHTML = '';
+                    list.forEach(n => {
+                        const div = document.createElement('div');
+                        const isAnnouncement = n.type === 'team_message';
+                        div.style.cssText = `background:rgba(255,255,255,0.02); border:1px solid var(--border-color); padding:10px 14px; border-radius:var(--radius-sm); font-size:13px; border-left: 3px solid ${isAnnouncement ? 'var(--warning)' : 'var(--secondary)'};`;
+                        div.innerHTML = `
+                            <div style="color: var(--text-primary); font-weight: 500; text-align: left;">
+                                ${isAnnouncement ? `<i class="fa-solid fa-bullhorn" style="color:var(--warning); margin-right:6px;"></i>` : `<i class="fa-solid fa-circle-info" style="color:var(--secondary); margin-right:6px;"></i>`}
+                                ${n.message}
+                            </div>
+                            <div style="font-size: 10px; color: var(--text-muted); margin-top: 4px; text-align: left;">${n.timestamp ? new Date(n.timestamp.seconds * 1000).toLocaleString() : 'Just now'}</div>
+                        `;
+                        feed.appendChild(div);
+                    });
+                }
+            });
+        }
+    </script>
+</body>
+</html>

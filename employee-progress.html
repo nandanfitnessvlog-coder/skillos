@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillOS | Learning Statistics</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Icons & Charts -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Style Sheets -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <style>
+        .progress-circle-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 200px;
+            margin: 20px 0;
+        }
+        .achievement-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-top: 15px;
+        }
+        .achievement-card {
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+        }
+        .achievement-card i {
+            font-size: 24px;
+            color: var(--secondary);
+        }
+    </style>
+</head>
+<body class="dark-theme">
+
+    <div class="app-container">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <img src="images/logo.svg" alt="SkillOS Logo" class="brand-logo-img">
+            </div>
+            <nav class="sidebar-menu">
+                <a href="employee-dashboard.html" class="menu-item">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="employee-profile.html" class="menu-item">
+                    <i class="fa-solid fa-circle-user"></i>
+                    <span>My Profile</span>
+                </a>
+                <a href="employee-career-path.html" class="menu-item">
+                    <i class="fa-solid fa-route"></i>
+                    <span>Career Path</span>
+                </a>
+                <a href="employee-learning.html" class="menu-item">
+                    <i class="fa-solid fa-book-open"></i>
+                    <span>Learning Modules</span>
+                </a>
+                <a href="employee-ai-coach.html" class="menu-item">
+                    <i class="fa-solid fa-robot"></i>
+                    <span>AI Learning Coach</span>
+                </a>
+                <a href="employee-tasks.html" class="menu-item">
+                    <i class="fa-solid fa-clipboard-list"></i>
+                    <span>Assigned Tasks</span>
+                </a>
+                <a href="employee-tests.html" class="menu-item">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                    <span>Tests &amp; Quizzes</span>
+                </a>
+                <a href="employee-certificates.html" class="menu-item">
+                    <i class="fa-solid fa-award"></i>
+                    <span>Certifications</span>
+                </a>
+                <a href="employee-progress.html" class="menu-item active">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span>Learning Progress</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="avatar avatar-initials" id="user-sidebar-avatar">U</div>
+                    <div class="user-info">
+                        <span class="user-name" id="user-display-email">Loading...</span>
+                        <span class="user-role" id="user-display-role">EMPLOYEE</span>
+                    </div>
+                    <button class="logout-btn" id="btn-logout" title="Sign Out">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Content Area -->
+        <div class="content-wrapper">
+            <header class="top-navbar">
+                <div class="search-bar">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" placeholder="Search tasks, roadmaps, tutorials...">
+                </div>
+                <div class="navbar-actions">
+                    <div class="sync-indicator">
+                        <span class="status-dot pulsing"></span>
+                        <span>Synced</span>
+                    </div>
+                    <button class="icon-btn" id="btn-theme-toggle">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                </div>
+            </header>
+
+            <main class="main-content">
+                <div class="section-header animate-slide-up">
+                    <div>
+                        <span class="text-gradient uppercase tracking-widest font-semibold text-xs">Progress tracker</span>
+                        <h1>Learning Statistics &amp; Milestones</h1>
+                    </div>
+                </div>
+
+                <div id="progress-loading" style="text-align:center;padding:60px;color:var(--text-muted);">
+                    <i class="fa-solid fa-spinner fa-spin" style="font-size:28px;margin-bottom:12px;display:block;color:var(--primary);"></i>
+                    Loading your progress data...
+                </div>
+
+                <div id="progress-content" style="display:none;">
+                    <div class="layout-grid animate-slide-up" style="grid-template-columns: 1fr 1fr; margin-bottom: 24px;">
+
+                        <!-- Left: Completion Ring -->
+                        <div class="panel-card glassmorphic">
+                            <h3>Upskilling Completion Rate</h3>
+                            <div class="progress-circle-wrapper">
+                                <div style="height: 180px; width: 180px; position: relative;">
+                                    <canvas id="progress-doughnut"></canvas>
+                                    <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; pointer-events: none;">
+                                        <h2 id="progress-text-percent" style="font-size: 28px; font-family: 'Outfit', sans-serif; color: var(--secondary);">0%</h2>
+                                        <span style="font-size: 11px; color: var(--text-muted);">COMPLETE</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Quick stats row -->
+                            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-top: 8px; margin-bottom: 24px;">
+                                <div style="text-align:center; padding: 12px; background: rgba(255,255,255,0.02); border: 1px solid var(--border-color); border-radius: var(--radius-sm);">
+                                    <div id="stat-assigned" style="font-size: 22px; font-weight: 800; color: var(--primary); font-family: 'Outfit', sans-serif;">0</div>
+                                    <div style="font-size: 10px; color: var(--text-muted); margin-top: 2px; text-transform: uppercase;">Assigned</div>
+                                </div>
+                                <div style="text-align:center; padding: 12px; background: rgba(255,255,255,0.02); border: 1px solid var(--border-color); border-radius: var(--radius-sm);">
+                                    <div id="stat-submitted" style="font-size: 22px; font-weight: 800; color: var(--warning); font-family: 'Outfit', sans-serif;">0</div>
+                                    <div style="font-size: 10px; color: var(--text-muted); margin-top: 2px; text-transform: uppercase;">Submitted</div>
+                                </div>
+                                <div style="text-align:center; padding: 12px; background: rgba(255,255,255,0.02); border: 1px solid var(--border-color); border-radius: var(--radius-sm);">
+                                    <div id="stat-graded" style="font-size: 22px; font-weight: 800; color: var(--secondary); font-family: 'Outfit', sans-serif;">0</div>
+                                    <div style="font-size: 10px; color: var(--text-muted); margin-top: 2px; text-transform: uppercase;">Graded</div>
+                                </div>
+                            </div>
+
+                            <h3>Milestones Unlocked</h3>
+                            <div class="achievement-grid" id="achievements-container"></div>
+                        </div>
+
+                        <!-- Right: Monthly activity chart -->
+                        <div class="panel-card glassmorphic">
+                            <h3>Monthly Submission Activity</h3>
+                            <div style="height: 260px; position: relative; margin-top: 15px;">
+                                <canvas id="study-trend-chart"></canvas>
+                            </div>
+
+                            <!-- Average Score -->
+                            <div style="margin-top: 20px; padding: 16px; background: rgba(99,102,241,0.05); border: 1px solid rgba(99,102,241,0.15); border-radius: var(--radius-sm);">
+                                <div style="font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px;">Average Assignment Score</div>
+                                <div style="display: flex; align-items: center; gap: 12px;">
+                                    <div id="avg-score-text" style="font-size: 36px; font-weight: 800; color: var(--primary); font-family: 'Outfit', sans-serif;">—</div>
+                                    <div id="avg-score-label" style="font-size: 13px; color: var(--text-secondary);"></div>
+                                </div>
+                                <div style="margin-top: 10px; height: 6px; background: rgba(255,255,255,0.06); border-radius: 10px; overflow: hidden;">
+                                    <div id="avg-score-bar" style="height: 100%; width: 0%; background: var(--primary); border-radius: 10px; transition: width 1s ease;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity Table -->
+                    <div class="panel-card glassmorphic animate-slide-up">
+                        <h3 style="margin-bottom: 16px;"><i class="fa-solid fa-clock-rotate-left" style="color: var(--primary); margin-right: 8px;"></i>Recent Assignment Activity</h3>
+                        <div id="recent-activity-table"></div>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+    </div>
+
+    <!-- Script connection -->
+    <script type="module">
+        import { drawDoughnutChart, drawTrendLineChart } from './js/charts.js';
+        import { logoutSession } from './js/auth.js';
+        import { getAssignmentsForEmployee } from './js/assignments.js';
+        import { initTheme } from './js/app.js';
+        import { db, auth } from './firebase/firebase-config.js';
+        import { collection, query, where, getDocs, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+        // Initialize UI Theme
+        initTheme();
+
+        const logoutBtn = document.getElementById('btn-logout');
+        if (logoutBtn) logoutBtn.addEventListener('click', () => logoutSession());
+
+        let progressDoughnut = null;
+        let trendChart = null;
+
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) { window.location.href = 'index.html'; return; }
+
+            document.getElementById('user-display-email').innerText = user.email;
+            const initial = user.email.charAt(0).toUpperCase();
+            const avatar = document.getElementById('user-sidebar-avatar');
+            if (avatar) { avatar.innerText = initial; }
+
+            // Ensure user profile document exists in Firestore to satisfy security rules role checks
+            const userDocRef = doc(db, 'users', user.uid);
+            const userDoc = await getDoc(userDocRef);
+            if (!userDoc.exists()) {
+                try {
+                    await setDoc(userDocRef, {
+                        uid: user.uid,
+                        name: user.email.split('@')[0],
+                        email: user.email,
+                        role: 'employee',
+                        department: 'general',
+                        skills: [],
+                        certifications: [],
+                        targetRole: '',
+                        learningProgress: 0,
+                        createdAt: new Date()
+                    });
+                    console.log("Seeded missing user profile for UID:", user.uid);
+                } catch (e) {
+                    console.warn("Failed to auto-seed user profile:", e);
+                }
+            }
+
+            await loadProgressData(user.uid);
+        });
+
+        async function loadProgressData(uid) {
+            try {
+                // 1. Use the existing scoped assignment fetcher (handles org/dept/team/employee scopes)
+                const assignments = await getAssignmentsForEmployee(uid);
+
+                // 2. Fetch all submissions by this user
+                const subQ = query(collection(db, 'assignmentSubmissions'), where('employeeId', '==', uid));
+                const subSnap = await getDocs(subQ);
+                const submissions = subSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+                const graded = submissions.filter(s => s.status === 'graded');
+                const totalAssigned = assignments.length;
+                const totalSubmitted = submissions.length;
+                const totalGraded = graded.length;
+
+                // 3. Completion rate = graded / assigned
+                const completionPct = totalAssigned > 0 ? Math.round((totalGraded / totalAssigned) * 100) : 0;
+
+                // 4. Average score from graded submissions
+                const avgScore = totalGraded > 0
+                    ? Math.round(graded.reduce((sum, s) => sum + (s.score || 0), 0) / totalGraded)
+                    : null;
+
+                // 5. Monthly submission counts (last 6 months)
+                const monthLabels = [];
+                const monthCounts = [];
+                const now = new Date();
+                for (let i = 5; i >= 0; i--) {
+                    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+                    monthLabels.push(d.toLocaleString('default', { month: 'short' }));
+                    const count = submissions.filter(s => {
+                        if (!s.completedAt) return false;
+                        const sd = new Date(s.completedAt.seconds * 1000);
+                        return sd.getMonth() === d.getMonth() && sd.getFullYear() === d.getFullYear();
+                    }).length;
+                    monthCounts.push(count);
+                }
+
+                renderProgressUI(completionPct, totalAssigned, totalSubmitted, totalGraded, avgScore, monthLabels, monthCounts, graded, assignments, submissions);
+
+            } catch (err) {
+                console.error('Failed to load progress data:', err);
+                document.getElementById('progress-loading').innerHTML =
+                    `<div style="color:var(--danger);padding:20px;text-align:center;">
+                        <i class="fa-solid fa-triangle-exclamation" style="font-size:28px;margin-bottom:10px;display:block;"></i>
+                        Failed to load progress: ${err.message}
+                    </div>`;
+            }
+        }
+
+        function renderProgressUI(pct, assigned, submitted, graded, avgScore, monthLabels, monthCounts, gradedSubs, assignments, allSubs) {
+            document.getElementById('progress-loading').style.display = 'none';
+            document.getElementById('progress-content').style.display = 'block';
+
+            // Percent text
+            document.getElementById('progress-text-percent').innerText = `${pct}%`;
+
+            // Quick stats
+            document.getElementById('stat-assigned').innerText = assigned;
+            document.getElementById('stat-submitted').innerText = submitted;
+            document.getElementById('stat-graded').innerText = graded;
+
+            // Doughnut chart
+            if (progressDoughnut) progressDoughnut.destroy();
+            progressDoughnut = drawDoughnutChart(
+                'progress-doughnut',
+                ['Completed', 'Remaining'],
+                [pct, 100 - pct],
+                ['#10b981', 'rgba(0,0,0,0.05)'],
+                false // isDark = false for light theme
+            );
+
+            // Line chart
+            if (trendChart) trendChart.destroy();
+            trendChart = drawTrendLineChart(
+                'study-trend-chart',
+                monthLabels,
+                monthCounts,
+                'Submissions',
+                false // isDark = false for light theme
+            );
+
+            // Average score display
+            if (avgScore !== null) {
+                const scoreColor = avgScore >= 80 ? 'var(--secondary)' : (avgScore >= 50 ? '#3b82f6' : 'var(--danger)');
+                const scoreLabel = avgScore >= 80 ? '🏆 Excellent' : (avgScore >= 50 ? '👍 Satisfactory' : '📚 Needs Improvement');
+                document.getElementById('avg-score-text').innerText = `${avgScore}%`;
+                document.getElementById('avg-score-text').style.color = scoreColor;
+                document.getElementById('avg-score-label').innerText = scoreLabel;
+                document.getElementById('avg-score-label').style.color = scoreColor;
+                setTimeout(() => {
+                    document.getElementById('avg-score-bar').style.width = `${avgScore}%`;
+                    document.getElementById('avg-score-bar').style.background = scoreColor;
+                }, 150);
+            } else {
+                document.getElementById('avg-score-text').innerText = 'N/A';
+                document.getElementById('avg-score-label').innerText = 'No graded assignments yet';
+            }
+
+            // Milestones
+            const achievesBox = document.getElementById('achievements-container');
+            achievesBox.innerHTML = '';
+            achievesBox.appendChild(createBadgeCard('First Steps', 'Submitted first assignment', allSubs.length > 0));
+            achievesBox.appendChild(createBadgeCard('Skill Apprentice', 'Completed 50%+ of tasks', pct >= 50));
+            achievesBox.appendChild(createBadgeCard('High Scorer', 'Scored 80%+ average', avgScore !== null && avgScore >= 80));
+            achievesBox.appendChild(createBadgeCard('Master Scholar', 'All tasks graded & approved', assigned > 0 && graded >= assigned));
+
+            // Recent activity table
+            const tableEl = document.getElementById('recent-activity-table');
+            if (gradedSubs.length === 0 && allSubs.length === 0) {
+                tableEl.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-style:italic;padding:30px;border:1px dashed var(--border-color);border-radius:var(--radius-sm);">No assignment activity yet.</div>`;
+                return;
+            }
+
+            // Build assignment id->title map
+            const assignMap = {};
+            assignments.forEach(a => { assignMap[a.id] = a.title || 'Untitled Task'; });
+
+            const rows = allSubs
+                .slice()
+                .sort((a, b) => (b.completedAt?.seconds || 0) - (a.completedAt?.seconds || 0))
+                .map(sub => {
+                    const title = assignMap[sub.assignmentId] || 'Unknown Task';
+                    const date = sub.completedAt ? new Date(sub.completedAt.seconds * 1000).toLocaleDateString() : 'Recent';
+                    const scoreText = sub.score !== null && sub.score !== undefined ? `${sub.score}%` : '—';
+                    const scoreColor = sub.score >= 80 ? 'var(--secondary)' : (sub.score >= 50 ? '#3b82f6' : (sub.score !== null && sub.score !== undefined ? 'var(--danger)' : 'var(--text-muted)'));
+
+                    let statusBadge = '';
+                    if (sub.status === 'graded' && sub.approved) {
+                        statusBadge = `<span style="background:rgba(16,185,129,0.1);color:var(--secondary);font-size:10px;font-weight:700;padding:2px 10px;border-radius:20px;border:1px solid rgba(16,185,129,0.2);">✅ Completed</span>`;
+                    } else if (sub.status === 'graded') {
+                        statusBadge = `<span style="background:rgba(59,130,246,0.1);color:#3b82f6;font-size:10px;font-weight:700;padding:2px 10px;border-radius:20px;border:1px solid rgba(59,130,246,0.2);">📊 Graded</span>`;
+                    } else {
+                        statusBadge = `<span style="background:rgba(245,158,11,0.1);color:var(--warning);font-size:10px;font-weight:700;padding:2px 10px;border-radius:20px;border:1px solid rgba(245,158,11,0.2);">⏳ In Review</span>`;
+                    }
+
+                    return `<tr>
+                        <td style="padding:12px 8px;font-size:13px;color:var(--text-primary);font-weight:500;">${title}</td>
+                        <td style="padding:12px 8px;font-size:12px;color:var(--text-muted);">${date}</td>
+                        <td style="padding:12px 8px;font-size:13px;font-weight:700;color:${scoreColor};">${scoreText}</td>
+                        <td style="padding:12px 8px;">${statusBadge}</td>
+                    </tr>`;
+                }).join('');
+
+            tableEl.innerHTML = `
+                <table style="width:100%;border-collapse:collapse;">
+                    <thead>
+                        <tr style="border-bottom:1px solid var(--border-color);">
+                            <th style="padding:8px;text-align:left;font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;font-weight:600;">Assignment</th>
+                            <th style="padding:8px;text-align:left;font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;font-weight:600;">Submitted</th>
+                            <th style="padding:8px;text-align:left;font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;font-weight:600;">Score</th>
+                            <th style="padding:8px;text-align:left;font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;font-weight:600;">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody style="divide-y:var(--border-color);">${rows}</tbody>
+                </table>
+            `;
+        }
+
+        function createBadgeCard(title, subtitle, unlocked) {
+            const card = document.createElement('div');
+            card.className = 'achievement-card';
+            card.style.opacity = unlocked ? '1' : '0.4';
+            card.style.borderColor = unlocked ? 'rgba(16,185,129,0.3)' : 'var(--border-color)';
+            card.innerHTML = `
+                <i class="fa-solid ${unlocked ? 'fa-award' : 'fa-lock'}" style="font-size:24px;color:${unlocked ? 'var(--secondary)' : 'var(--text-muted)'};"></i>
+                <div>
+                    <h4 style="font-size:13px;margin:0 0 2px 0;">${title}</h4>
+                    <span style="font-size:11px;color:var(--text-secondary);">${subtitle}</span>
+                </div>
+            `;
+            return card;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 36" fill="none">
+  <!-- Brain/Circuit Logo Mark -->
+  <g transform="translate(4, 2)">
+    <!-- Brain Left Hemisphere -->
+    <path d="M14 4C10 4 7 6.5 6 10C5.5 11.5 5.5 13.5 6 15C6.5 16.5 5.5 18.5 4.5 20C3 22 3.5 25 6 26.5C8 27.5 10.5 27 12.5 26C13.5 25.5 14.5 26 15.5 26C16.5 26 16 23.5 16 22C16 19.5 14.5 17 14.5 15C14.5 13 15.5 10.5 15.5 8C15.5 5.5 15 4 14 4Z" fill="url(#logo-grad)" opacity="0.85" />
+    <!-- Brain Right Hemisphere with circuit nodes -->
+    <path d="M18 4C22 4 25 6.5 26 10C26.5 11.5 26.5 13.5 26 15C25.5 16.5 26.5 18.5 27.5 20C29 22 28.5 25 26 26.5C24 27.5 21.5 27 19.5 26C18.5 25.5 17.5 26 16.5 26C15.5 26 16 23.5 16 22C16 19.5 17.5 17 17.5 15C17.5 13 16.5 10.5 16.5 8C16.5 5.5 17 4 18 4Z" fill="url(#logo-grad)" />
+    
+    <!-- White circuit connections and dots inside the right brain -->
+    <circle cx="19.5" cy="7.5" r="1.2" fill="#ffffff" />
+    <circle cx="23.5" cy="11.5" r="1.2" fill="#ffffff" />
+    <circle cx="24.5" cy="17.5" r="1.2" fill="#ffffff" />
+    <circle cx="20.5" cy="22.5" r="1.2" fill="#ffffff" />
+    <circle cx="17.5" cy="14.5" r="1.0" fill="#ffffff" />
+    
+    <path d="M18 8.5L19.5 7.5" stroke="#ffffff" stroke-width="0.8" stroke-linecap="round" />
+    <path d="M19.5 7.5L23.5 11.5" stroke="#ffffff" stroke-width="0.8" stroke-linecap="round" />
+    <path d="M23.5 11.5L24.5 17.5" stroke="#ffffff" stroke-width="0.8" stroke-linecap="round" />
+    <path d="M24.5 17.5L20.5 22.5" stroke="#ffffff" stroke-width="0.8" stroke-linecap="round" />
+    <path d="M17.5 14.5L20.5 14.5" stroke="#ffffff" stroke-width="0.8" stroke-linecap="round" />
+    <path d="M20.5 14.5L23.5 11.5" stroke="#ffffff" stroke-width="0.8" stroke-linecap="round" />
+  </g>
+  
+  <!-- Text Wordmark: SkillOS (White Text for Dark Backgrounds) -->
+  <text x="38" y="24" font-family="'Outfit', 'Inter', sans-serif" font-size="20" font-weight="800" letter-spacing="-0.2px">
+    <tspan fill="#ffffff">Skill</tspan><tspan fill="url(#logo-grad)">OS</tspan>
+  </text>
+  
+  <defs>
+    <linearGradient id="logo-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#10b981" />
+      <stop offset="100%" stop-color="#34d399" />
+    </linearGradient>
+  </defs>
+</svg>

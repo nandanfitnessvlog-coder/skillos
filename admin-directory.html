@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillOS | Admin - Performance & Directory</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Style Sheets -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body class="dark-theme">
+
+    <div class="app-container">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <img src="images/logo.svg" alt="SkillOS Logo" class="brand-logo-img">
+            </div>
+            <nav class="sidebar-menu">
+                <a href="admin-dashboard.html" class="menu-item">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="admin-users.html" class="menu-item">
+                    <i class="fa-solid fa-users-gear"></i>
+                    <span>Manage Users</span>
+                </a>
+                <a href="admin-teams.html" class="menu-item">
+                    <i class="fa-solid fa-people-group"></i>
+                    <span>Manage Teams</span>
+                </a>
+                <a href="admin-departments.html" class="menu-item">
+                    <i class="fa-solid fa-building-circle-check"></i>
+                    <span>Manage Departments</span>
+                </a>
+                <a href="admin-courses.html" class="menu-item">
+                    <i class="fa-solid fa-book-bookmark"></i>
+                    <span>Manage Courses</span>
+                </a>
+                <a href="admin-add-people.html" class="menu-item">
+                    <i class="fa-solid fa-user-plus"></i>
+                    <span>Add People</span>
+                </a>
+                <a href="admin-directory.html" class="menu-item active">
+                    <i class="fa-solid fa-users"></i>
+                    <span>Performance & Directory</span>
+                </a>
+                <a href="admin-assign-task.html" class="menu-item">
+                    <i class="fa-solid fa-tasks"></i>
+                    <span>Assign Tasks</span>
+                </a>
+                <a href="view-employee-skills.html" class="menu-item">
+                    <i class="fa-solid fa-brain"></i>
+                    <span>View Employee Skills</span>
+                </a>
+                <a href="admin-settings.html" class="menu-item">
+                    <i class="fa-solid fa-screwdriver-wrench"></i>
+                    <span>System Settings</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="avatar avatar-initials" id="user-sidebar-avatar" style="background-color: var(--danger);">A</div>
+                    <div class="user-info">
+                        <span class="user-name" id="user-display-email">Loading...</span>
+                        <span class="user-role">ADMINISTRATOR</span>
+                    </div>
+                    <button class="logout-btn" id="btn-logout" title="Sign Out">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Content Area -->
+        <div class="content-wrapper">
+            <header class="top-navbar">
+                <div class="search-bar">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="directory-search-input" placeholder="Search personnel, roles, departments...">
+                </div>
+                <div class="navbar-actions">
+                    <div class="sync-indicator">
+                        <span class="status-dot pulsing" style="background-color: #ef4444;"></span>
+                        <span>Admin Terminal</span>
+                    </div>
+                    <button class="icon-btn" id="btn-theme-toggle">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                </div>
+            </header>
+
+            <main class="main-content">
+                <div class="section-header animate-slide-up">
+                    <div>
+                        <span class="text-gradient uppercase tracking-widest font-semibold text-xs">Directory Governance</span>
+                        <h1>Personnel Performance & Directory</h1>
+                    </div>
+                </div>
+
+                <!-- Directory Table Container -->
+                <div class="panel-card glassmorphic animate-slide-up" style="padding: 30px;">
+                    <h3><i class="fa-solid fa-users" style="color: var(--primary); margin-right: 8px;"></i>Organization Directory & Performance</h3>
+                    <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 20px;">
+                        Track skill readiness index, target roles, and manage directory records.
+                    </p>
+                    <div class="data-table-wrapper" style="overflow-x: auto; margin-top: 15px;">
+                        <table class="data-table" style="width: 100%; border-collapse: collapse; text-align: left;">
+                            <thead>
+                                <tr style="border-bottom: 1px solid var(--border-color); color: var(--text-muted); font-size: 12px; text-transform: uppercase;">
+                                    <th style="padding: 12px 10px;">Personnel</th>
+                                    <th style="padding: 12px 10px;">Corporate Role</th>
+                                    <th style="padding: 12px 10px;">Department</th>
+                                    <th style="padding: 12px 10px;">Temp Password</th>
+                                    <th style="padding: 12px 10px;">Skill Readiness</th>
+                                    <th style="padding: 12px 10px; text-align: right;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ceo-directory-tbody">
+                                <tr>
+                                    <td colspan="6" style="text-align: center; padding: 30px; color: var(--text-muted);">
+                                        <i class="fa-solid fa-spinner fa-spin" style="font-size: 24px; margin-bottom: 8px; display: block; color: var(--primary);"></i>
+                                        Loading organization directory...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+    </div>
+
+    <!-- Script loading -->
+    <script type="module">
+        import { initTheme, toggleTheme, showToast, computeSkillGap } from './js/app.js';
+        import { logoutSession } from './js/auth.js';
+        import { deleteUserAccount, currentUser } from './js/admin.js';
+        import { db } from './firebase/firebase-config.js';
+        import { collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        // Initialize UI theme toggling
+        const themeBtn = document.getElementById('btn-theme-toggle');
+        if (themeBtn) {
+            themeBtn.addEventListener('click', () => toggleTheme(themeBtn));
+        }
+
+        // Initialize logout session hooks
+        const logoutBtn = document.getElementById('btn-logout');
+        if (logoutBtn) {
+            logoutBtn.addEventListener('click', () => logoutSession());
+        }
+
+        // Realtime Directory sync & rendering
+        let globalUsersList = [];
+        let searchQuery = "";
+        const tbody = document.getElementById('ceo-directory-tbody');
+
+        onSnapshot(collection(db, 'users'), (snapshot) => {
+            globalUsersList = [];
+            snapshot.forEach(docSnap => {
+                const data = docSnap.data();
+                data.uid = docSnap.id;
+                
+                // Fallback display passwords for accounts created before this patch
+                if (!data.tempPassword) {
+                    if (data.email === 'beast00@gmail.com') {
+                        data.tempPassword = 'beast04';
+                    } else if (data.email === 'nandanb444@gmail.com') {
+                        data.tempPassword = 'password123';
+                    }
+                }
+                
+                globalUsersList.push(data);
+            });
+            renderDirectoryTable();
+        });
+
+        // Search Input Filter Handler
+        document.getElementById('directory-search-input').addEventListener('input', (e) => {
+            searchQuery = e.target.value.toLowerCase().trim();
+            renderDirectoryTable();
+        });
+
+        function renderDirectoryTable() {
+            if (!tbody) return;
+            tbody.innerHTML = '';
+
+            // Apply search query filtering
+            let filteredUsers = globalUsersList;
+            if (searchQuery) {
+                filteredUsers = globalUsersList.filter(user => {
+                    const name = (user.name || '').toLowerCase();
+                    const email = (user.email || '').toLowerCase();
+                    const role = (user.role || '').toLowerCase();
+                    const dept = (user.department || '').toLowerCase();
+                    return name.includes(searchQuery) || email.includes(searchQuery) || role.includes(searchQuery) || dept.includes(searchQuery);
+                });
+            }
+
+            if (filteredUsers.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 30px; color: var(--text-muted);">
+                            No matching user profiles found in organization directory.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            // Sort users by role, then name
+            const sortedUsers = [...filteredUsers].sort((a, b) => {
+                if (a.role !== b.role) return a.role.localeCompare(b.role);
+                return (a.name || '').localeCompare(b.name || '');
+            });
+
+            sortedUsers.forEach(user => {
+                // Calculate readiness rating
+                let readiness = user.learningProgress || 0;
+                if (user.targetRole) {
+                    const gaps = computeSkillGap(user.skills || [], user.targetRole);
+                    if (gaps) {
+                        readiness = gaps.readiness;
+                    }
+                }
+
+                const tr = document.createElement('tr');
+                tr.style.borderBottom = '1px solid var(--border-color)';
+                
+                // Protect CEO and the currently logged-in administrator from directory deletions
+                const isProtected = user.role === 'ceo' || user.uid === currentUser?.uid;
+                const actionButton = isProtected 
+                    ? `<span style="font-size: 11px; color: var(--text-muted); font-style: italic;">
+                           <i class="fa-solid fa-shield-halved" style="color: var(--warning); margin-right: 4px;"></i>Locked
+                       </span>` 
+                    : `<button class="btn btn-danger btn-sm btn-delete-user" data-uid="${user.uid}" style="padding: 4px 8px; font-size: 11px;">
+                           <i class="fa-solid fa-trash"></i> Delete
+                       </button>`;
+
+                const passwordText = user.tempPassword || `<span style="color: var(--text-muted); font-style: italic;">None</span>`;
+
+                tr.innerHTML = `
+                    <td style="padding: 12px 10px;">
+                        <div style="font-weight: 600; color: var(--text-primary); text-align: left;">${user.name || 'Anonymous'}</div>
+                        <div style="font-size: 11px; color: var(--text-muted); text-align: left;">${user.email}</div>
+                    </td>
+                    <td style="padding: 12px 10px;">
+                        <span class="badge" style="background: rgba(59, 130, 246, 0.1); color: #3b82f6; font-size: 11px; padding: 2px 8px; border-radius: 4px; text-transform: uppercase;">
+                            ${user.role}
+                        </span>
+                    </td>
+                    <td style="padding: 12px 10px; color: var(--text-secondary); text-transform: capitalize;">
+                        ${user.department || 'general'}
+                    </td>
+                    <td style="padding: 12px 10px; font-family: monospace; font-size: 13px;">
+                        ${passwordText}
+                    </td>
+                    <td style="padding: 12px 10px;">
+                        <span class="badge" style="background: rgba(16, 185, 129, 0.15); color: var(--secondary); font-size: 11px; padding: 2px 8px; border-radius: 4px; font-weight: 600;">
+                            ${readiness}%
+                        </span>
+                    </td>
+                    <td style="padding: 12px 10px; text-align: right;">
+                        ${actionButton}
+                    </td>
+                `;
+
+                if (!isProtected) {
+                    tr.querySelector('.btn-delete-user').addEventListener('click', async () => {
+                        if (confirm(`Are you sure you want to permanently delete profile: ${user.name || user.email}?`)) {
+                            const btn = tr.querySelector('.btn-delete-user');
+                            btn.disabled = true;
+                            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i>`;
+                            await deleteUserAccount(user.uid);
+                        }
+                    });
+                }
+
+                tbody.appendChild(tr);
+            });
+        }
+    </script>
+</body>
+</html>

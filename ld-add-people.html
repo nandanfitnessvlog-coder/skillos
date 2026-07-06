@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillOS | Onboard Personnel</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Style Sheets -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body class="dark-theme">
+
+    <div class="app-container">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <img src="images/logo.svg" alt="SkillOS Logo" class="brand-logo-img">
+            </div>
+            <nav class="sidebar-menu">
+                <a href="ld-dashboard.html" class="menu-item">
+                    <i class="fa-solid fa-gauge-high"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="ld-learning.html" class="menu-item">
+                    <i class="fa-solid fa-square-plus"></i>
+                    <span>Manage Courses</span>
+                </a>
+                <a href="ld-add-people.html" class="menu-item active">
+                    <i class="fa-solid fa-user-plus"></i>
+                    <span>Add People</span>
+                </a>
+                <a href="ld-directory.html" class="menu-item">
+                    <i class="fa-solid fa-users"></i>
+                    <span>Performance & Directory</span>
+                </a>
+                <a href="ld-assign-task.html" class="menu-item">
+                    <i class="fa-solid fa-tasks"></i>
+                    <span>Assign Tasks</span>
+                </a>
+                <a href="view-employee-skills.html" class="menu-item">
+                    <i class="fa-solid fa-brain"></i>
+                    <span>View Employee Skills</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="avatar avatar-initials" id="user-sidebar-avatar" style="background-color: var(--primary);">L</div>
+                    <div class="user-info">
+                        <span class="user-name" id="user-display-email">Loading...</span>
+                        <span class="user-role">L&amp;D COORDINATOR</span>
+                    </div>
+                    <button class="logout-btn" id="btn-logout" title="Sign Out">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Content Area -->
+        <div class="content-wrapper">
+            <header class="top-navbar">
+                <div class="search-bar">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" placeholder="Search employees, lessons, plans...">
+                </div>
+                <div class="navbar-actions">
+                    <div class="sync-indicator">
+                        <span class="status-dot pulsing" style="background-color: var(--primary);"></span>
+                        <span>Active Connection</span>
+                    </div>
+                    <button class="icon-btn" id="btn-theme-toggle">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                </div>
+            </header>
+
+            <main class="main-content">
+                <div class="section-header animate-slide-up">
+                    <div>
+                        <span class="text-gradient uppercase tracking-widest font-semibold text-xs">Directory Expansion</span>
+                        <h1>Onboard New Personnel</h1>
+                    </div>
+                </div>
+
+                <div class="layout-grid animate-slide-up" style="grid-template-columns: 1.5fr 1fr; gap: 24px;">
+                    
+                    <!-- Registration Card Form -->
+                    <div class="panel-card glassmorphic" style="padding: 30px;">
+                        <h3><i class="fa-solid fa-user-plus" style="color: var(--secondary); margin-right: 8px;"></i>Corporate Registration Form</h3>
+                        <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 24px;">
+                            Register new employee, manager, or coordinator profiles directly to the enterprise directory database.
+                        </p>
+
+                        <form id="form-ld-add-people" onsubmit="return false;">
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+                                <div class="form-group">
+                                    <label for="reg-name" style="font-weight: 500; font-size: 13px; margin-bottom: 6px;">Full Name</label>
+                                    <input type="text" class="custom-input" id="reg-name" placeholder="John Doe" required style="width: 100%; background-color: var(--input-bg);">
+                                </div>
+                                <div class="form-group">
+                                    <label for="reg-email" style="font-weight: 500; font-size: 13px; margin-bottom: 6px;">Corporate Email</label>
+                                    <input type="email" class="custom-input" id="reg-email" placeholder="john.doe@company.com" required style="width: 100%; background-color: var(--input-bg);">
+                                </div>
+                            </div>
+
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px;">
+                                <div class="form-group">
+                                    <label for="reg-role" style="font-weight: 500; font-size: 13px; margin-bottom: 6px;">Company Role</label>
+                                    <select id="reg-role" class="custom-input" style="width: 100%; background-color: var(--input-bg);" required>
+                                        <option value="employee">Employee / Contributor</option>
+                                        <option value="teamlead">Team Lead / Manager</option>
+                                        <option value="ld">L&D Coordinator</option>
+                                        <option value="chro">CHRO (Executive Board)</option>
+                                        <option value="admin">System Administrator</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="reg-dept" style="font-weight: 500; font-size: 13px; margin-bottom: 6px;">Division / Department</label>
+                                    <select id="reg-dept" class="custom-input" style="width: 100%; background-color: var(--input-bg);" required>
+                                        <option value="engineering">Engineering</option>
+                                        <option value="data">Data Science</option>
+                                        <option value="marketing">Marketing & Sales</option>
+                                        <option value="hr">Human Resources</option>
+                                        <option value="executive">Executives</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-group" style="margin-bottom: 24px;">
+                                <label for="reg-password" style="font-weight: 500; font-size: 13px; margin-bottom: 6px;">Temporary Password</label>
+                                <div style="display: flex; gap: 8px;">
+                                    <div class="input-icon-wrapper" style="flex: 1; position: relative;">
+                                        <i class="fa-solid fa-key" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 14px;"></i>
+                                        <input type="text" class="custom-input" id="reg-password" required style="width: 100%; padding-left: 40px; background-color: var(--input-bg); font-family: monospace; font-size: 14px; letter-spacing: 0.5px;">
+                                    </div>
+                                    <button type="button" class="btn btn-secondary" id="btn-generate-pw" style="padding: 0 15px; display: flex; align-items: center; justify-content: center; background-color: var(--bg-secondary); border: 1px solid var(--border-color); color: var(--text-primary); border-radius: var(--radius-sm);" title="Generate New Password">
+                                        <i class="fa-solid fa-arrows-rotate"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-secondary" id="btn-copy-pw" style="padding: 0 15px; display: flex; align-items: center; justify-content: center; background-color: var(--bg-secondary); border: 1px solid var(--border-color); color: var(--text-primary); border-radius: var(--radius-sm);" title="Copy to Clipboard">
+                                        <i class="fa-solid fa-copy"></i>
+                                    </button>
+                                </div>
+                                <span style="font-size: 11px; color: var(--text-muted); margin-top: 6px; display: block;">Password is auto-generated for security. Click copy to share with the user.</span>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary" id="btn-reg-submit" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                                <i class="fa-solid fa-plus-circle"></i> Onboard Employee
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Helpful Guidelines / Info card -->
+                    <div class="panel-card glassmorphic" style="display: flex; flex-direction: column; justify-content: space-between;">
+                        <div>
+                            <h3 style="margin-bottom: 12px;"><i class="fa-solid fa-shield-halved" style="color: var(--primary); margin-right: 8px;"></i>Security & Delegation</h3>
+                            <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 16px;">
+                                As L&D Coordinator, you possess delegated authority to onboard users directly into the system database directory.
+                            </p>
+                            <ul style="font-size: 12px; color: var(--text-secondary); line-height: 1.8; padding-left: 20px; display: flex; flex-direction: column; gap: 8px;">
+                                <li><strong>Employees</strong> get access to skill gap paths, courses, assessments, and AI tutoring desks.</li>
+                                <li><strong>Team Leads</strong> gain capability tracking dashboards and reports management access.</li>
+                                <li><strong>L&D Coordinators</strong> can build courses, publish assignments, and audit compliance metrics.</li>
+                                <li><strong>CHROs & Admins</strong> hold access to global heatmaps, succession metrics, and system configuration.</li>
+                            </ul>
+                        </div>
+                        <div style="background: rgba(99, 102, 241, 0.05); border: 1px solid rgba(99, 102, 241, 0.15); padding: 15px; border-radius: var(--radius-sm); margin-top: 20px;">
+                            <span style="font-size: 12px; font-weight: 600; color: var(--primary); display: block; margin-bottom: 6px;"><i class="fa-solid fa-circle-info"></i> Security Notice</span>
+                            <p style="font-size: 11px; color: var(--text-secondary); margin: 0;">
+                                Onboarding user operations utilize temporary client app context sandboxes, preventing session contamination or premature logouts of the active L&D session.
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+            </main>
+        </div>
+
+    </div>
+
+    <!-- Success Credentials Modal -->
+    <div id="success-modal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); backdrop-filter: blur(8px); z-index: 1000; justify-content: center; align-items: center;">
+        <div class="panel-card glassmorphic animate-slide-up" style="width: 400px; max-width: 90%; padding: 24px; display: flex; flex-direction: column; gap: 16px;">
+            <h3 style="color: var(--secondary); display: flex; align-items: center; gap: 8px;">
+                <i class="fa-solid fa-circle-check"></i> Onboarding Complete!
+            </h3>
+            <p style="font-size: 13px; color: var(--text-secondary); line-height:1.5;">The user has been successfully registered. <strong>Please copy and save their temporary credentials:</strong></p>
+            <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-color); padding: 15px; border-radius: var(--radius-sm); font-size: 13px; display: flex; flex-direction: column; gap: 8px;">
+                <div style="text-align: left;"><strong>Email:</strong> <span id="success-email-display" style="color: var(--text-primary); font-family: monospace; font-size:13.5px;">name@company.com</span></div>
+                <div style="text-align: left;"><strong>Password:</strong> <span id="success-pw-display" style="color: var(--warning); font-family: monospace; font-size: 14px; font-weight: bold;">XXXXXX</span></div>
+            </div>
+            <button id="btn-close-success" class="btn btn-primary" style="width: 100%;">Copy Password & Close</button>
+        </div>
+    </div>
+
+    <!-- Script loading -->
+    <script type="module">
+        import { initTheme, toggleTheme, showToast } from './js/app.js';
+        import { logoutSession } from './js/auth.js';
+        import { ldRegisterUser } from './js/ld.js';
+        import { db, auth } from './firebase/firebase-config.js';
+        import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+        // Initialize UI theme toggling
+        const themeBtn = document.getElementById('btn-theme-toggle');
+        if (themeBtn) {
+            themeBtn.addEventListener('click', () => toggleTheme(themeBtn));
+        }
+
+        // Initialize logout session hooks
+        const logoutBtn = document.getElementById('btn-logout');
+        if (logoutBtn) {
+            logoutBtn.addEventListener('click', () => logoutSession());
+        }
+
+        // Real-time auth session display
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                const userDocRef = doc(db, 'users', user.uid);
+                const userDoc = await getDoc(userDocRef);
+                if (userDoc.exists()) {
+                    const data = userDoc.data();
+                    const emailEl = document.getElementById('user-display-email');
+                    const avatarEl = document.getElementById('user-sidebar-avatar');
+                    if (emailEl) emailEl.innerText = data.name || data.email;
+                    if (avatarEl) {
+                        avatarEl.style.backgroundColor = data.avatarColor || '#059669';
+                        avatarEl.innerText = (data.name || 'L').charAt(0).toUpperCase();
+                    }
+                }
+            }
+        });
+
+        // Seed random password helper
+        function generatePassword(length = 12) {
+            const uppercase = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+            const lowercase = "abcdefghijklmnopqrstuvwxyz";
+            const numbers = "0123456789";
+            const special = "!@#$%^&*()_+";
+            const allChars = uppercase + lowercase + numbers + special;
+            
+            let pass = "";
+            pass += uppercase.charAt(Math.floor(Math.random() * uppercase.length));
+            pass += lowercase.charAt(Math.floor(Math.random() * lowercase.length));
+            pass += numbers.charAt(Math.floor(Math.random() * numbers.length));
+            pass += special.charAt(Math.floor(Math.random() * special.length));
+            
+            for (let i = 4; i < length; i++) {
+                pass += allChars.charAt(Math.floor(Math.random() * allChars.length));
+            }
+            
+            return pass.split('').sort(() => 0.5 - Math.random()).join('');
+        }
+
+        const pwInput = document.getElementById('reg-password');
+        pwInput.value = generatePassword();
+
+        document.getElementById('btn-generate-pw').addEventListener('click', () => {
+            pwInput.value = generatePassword();
+            showToast("New temporary password generated.", "info");
+        });
+
+        document.getElementById('btn-copy-pw').addEventListener('click', () => {
+            navigator.clipboard.writeText(pwInput.value);
+            showToast("Temporary password copied to clipboard!", "success");
+        });
+
+        // Success Modal Controls
+        const successModal = document.getElementById('success-modal');
+        const btnCloseSuccess = document.getElementById('btn-close-success');
+        const successEmailDisplay = document.getElementById('success-email-display');
+        const successPwDisplay = document.getElementById('success-pw-display');
+
+        let lastOnboardedPassword = '';
+        btnCloseSuccess.addEventListener('click', () => {
+            navigator.clipboard.writeText(lastOnboardedPassword);
+            showToast("Password copied to clipboard!", "success");
+            successModal.style.display = 'none';
+        });
+
+        // Registration form submission handler
+        const form = document.getElementById('form-ld-add-people');
+        const btnSubmit = document.getElementById('btn-reg-submit');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const name = document.getElementById('reg-name').value;
+            const email = document.getElementById('reg-email').value;
+            const role = document.getElementById('reg-role').value;
+            const dept = document.getElementById('reg-dept').value;
+            const password = pwInput.value;
+
+            if (password.length < 6) {
+                showToast("Password must be at least 6 characters.", "warning");
+                return;
+            }
+
+            btnSubmit.disabled = true;
+            btnSubmit.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Onboarding Profile...`;
+
+            try {
+                const newUid = await ldRegisterUser(name, email, password, role, dept);
+                
+                // Show Success Credentials Modal
+                successEmailDisplay.innerText = email;
+                successPwDisplay.innerText = password;
+                lastOnboardedPassword = password;
+                successModal.style.display = 'flex';
+
+                form.reset();
+                pwInput.value = generatePassword();
+            } catch (err) {
+                console.error("L&D onboarding failed:", err);
+                if (err.code === 'auth/email-already-in-use') {
+                    showToast("Onboarding failed: This email is already registered in the system.", "error");
+                } else if (err.code === 'auth/invalid-email') {
+                    showToast("Onboarding failed: Please enter a valid email address.", "error");
+                } else if (err.code === 'auth/weak-password') {
+                    showToast("Onboarding failed: The password is too weak.", "error");
+                } else {
+                    showToast(`Onboarding failed: ${err.message}`, "error");
+                }
+            } finally {
+                btnSubmit.disabled = false;
+                btnSubmit.innerHTML = `<i class="fa-solid fa-plus-circle"></i> Onboard Employee`;
+            }
+        });
+    </script>
+</body>
+</html>

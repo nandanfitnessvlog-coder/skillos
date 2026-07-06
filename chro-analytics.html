@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillOS | Talent Analytics</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Icons & Charts -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Style Sheets -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body class="dark-theme">
+
+    <div class="app-container">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <img src="images/logo.svg" alt="SkillOS Logo" class="brand-logo-img">
+            </div>
+            <nav class="sidebar-menu">
+                <a href="chro-dashboard.html" class="menu-item">
+                    <i class="fa-solid fa-gauge-high"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="chro-analytics.html" class="menu-item active">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span>Talent Analytics</span>
+                </a>
+                <a href="chro-add-people.html" class="menu-item">
+                    <i class="fa-solid fa-user-plus"></i>
+                    <span>Add People</span>
+                </a>
+                <a href="chro-directory.html" class="menu-item">
+                    <i class="fa-solid fa-users"></i>
+                    <span>Performance & Directory</span>
+                </a>
+                <a href="chro-assign-task.html" class="menu-item">
+                    <i class="fa-solid fa-tasks"></i>
+                    <span>Assign Tasks</span>
+                </a>
+                <a href="view-employee-skills.html" class="menu-item">
+                    <i class="fa-solid fa-brain"></i>
+                    <span>View Employee Skills</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="avatar avatar-initials" id="user-sidebar-avatar" style="background-color: #8b5cf6;">C</div>
+                    <div class="user-info">
+                        <span class="user-name" id="user-display-email">Loading...</span>
+                        <span class="user-role">CHRO ADMIN</span>
+                    </div>
+                    <button class="logout-btn" id="btn-logout" title="Sign Out">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Content Area -->
+        <div class="content-wrapper">
+            <header class="top-navbar">
+                <div class="search-bar">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" placeholder="Search departments, skill pools, briefs...">
+                </div>
+                <div class="navbar-actions">
+                    <div class="sync-indicator">
+                        <span class="status-dot pulsing" style="background-color: #8b5cf6;"></span>
+                        <span>Enterprise Secure</span>
+                    </div>
+                    <button class="icon-btn" id="btn-theme-toggle">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                </div>
+            </header>
+
+            <main class="main-content">
+                <div class="section-header animate-slide-up">
+                    <div>
+                        <span class="text-gradient uppercase tracking-widest font-semibold text-xs">ROI Metrics</span>
+                        <h1>Upskilling Investment &amp; ROI</h1>
+                    </div>
+                </div>
+
+                <div class="layout-grid animate-slide-up" style="grid-template-columns: 1fr 1fr;">
+                    
+                    <!-- Left: Financial analysis -->
+                    <div class="panel-card glassmorphic" style="display:flex; flex-direction:column; gap:16px;">
+                        <h3>Training ROI Balances</h3>
+                        
+                        <div style="background: rgba(255,255,255,0.02); padding: 20px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); display:flex; justify-content:space-between; align-items:center;">
+                            <div>
+                                <span style="font-size:11px; text-transform:uppercase; color:var(--text-muted);">Total Upskilling Cost</span>
+                                <h4 style="font-size:22px; margin-top:4px;" id="stat-total-cost">₹0</h4>
+                            </div>
+                            <i class="fa-solid fa-money-bill-wave" style="font-size: 28px; color: var(--danger);"></i>
+                        </div>
+
+                        <div style="background: rgba(255,255,255,0.02); padding: 20px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); display:flex; justify-content:space-between; align-items:center;">
+                            <div>
+                                <span style="font-size:11px; text-transform:uppercase; color:var(--text-muted);">Acquired Talent Valuation</span>
+                                <h4 style="font-size:22px; color:var(--secondary); margin-top:4px;" id="stat-talent-valuation">₹0</h4>
+                            </div>
+                            <i class="fa-solid fa-scale-balanced" style="font-size: 28px; color: var(--secondary);"></i>
+                        </div>
+
+                        <div style="background: rgba(255,255,255,0.02); padding: 20px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); display:flex; justify-content:space-between; align-items:center;">
+                            <div>
+                                <span style="font-size:11px; text-transform:uppercase; color:var(--text-muted);">Net Business Value Created</span>
+                                <h4 style="font-size:22px; color:var(--info); margin-top:4px;" id="stat-net-value">+₹0</h4>
+                            </div>
+                            <i class="fa-solid fa-chart-line" style="font-size: 28px; color: var(--info);"></i>
+                        </div>
+                    </div>
+
+                    <!-- Right: ROI timeline trend chart -->
+                    <div class="panel-card glassmorphic">
+                        <h3>ROI Valuation Trends</h3>
+                        <div style="height:320px; position:relative;">
+                            <canvas id="chro-roi-line-chart"></canvas>
+                        </div>
+                    </div>
+
+                </div>
+            </main>
+        </div>
+
+    </div>
+
+    <!-- Script connection -->
+    <script type="module">
+        import './js/chro.js';
+        import { drawTrendLineChart } from './js/charts.js';
+        import { computeSkillGap, getCurrencySymbol } from './js/app.js';
+
+        let lineChart = null;
+        let globalEmployees = [];
+        let globalDepartments = [];
+        let currentCurrencySymbol = '₹';
+
+        window.addEventListener('systemConfigUpdated', (e) => {
+            const config = e.detail.config;
+            if (config && config.currency) {
+                currentCurrencySymbol = getCurrencySymbol(config.currency);
+                recalculateRoiAnalytics();
+            }
+        });
+
+        window.addEventListener('chroDepartmentsUpdated', (e) => {
+            globalDepartments = e.detail.departments;
+            recalculateRoiAnalytics();
+        });
+
+        window.addEventListener('chroEmployeesUpdated', (e) => {
+            globalEmployees = e.detail.employees;
+            recalculateRoiAnalytics();
+        });
+
+        function recalculateRoiAnalytics() {
+            let totalCost = 0;
+            let totalValuation = 0;
+
+            globalEmployees.forEach(emp => {
+                const deptId = (emp.department || '').toLowerCase();
+                const dept = globalDepartments.find(d => d.id === deptId);
+                const multiplier = dept ? (dept.multiplier || 750) : 750;
+
+                totalCost += multiplier;
+
+                let readiness = emp.learningProgress || 0;
+                if (emp.targetRole) {
+                    const gaps = computeSkillGap(emp.skills || [], emp.targetRole);
+                    if (gaps) {
+                        readiness = gaps.readiness;
+                    }
+                }
+                const empValuation = multiplier * (readiness / 100) * 4.5;
+                totalValuation += empValuation;
+            });
+
+            const netValue = totalValuation - totalCost;
+
+            document.getElementById('stat-total-cost').innerText = `${currentCurrencySymbol}${totalCost.toLocaleString()}`;
+            document.getElementById('stat-talent-valuation').innerText = `${currentCurrencySymbol}${Math.round(totalValuation).toLocaleString()}`;
+            
+            const netValEl = document.getElementById('stat-net-value');
+            if (netValEl) {
+                const prefix = netValue >= 0 ? '+' : '-';
+                netValEl.innerText = `${prefix}${currentCurrencySymbol}${Math.abs(Math.round(netValue)).toLocaleString()}`;
+                if (netValue >= 0) {
+                    netValEl.style.color = 'var(--info)';
+                } else {
+                    netValEl.style.color = 'var(--danger)';
+                }
+            }
+
+            const currentValK = Math.round(netValue / 1000);
+            const labels = ['Q1', 'Q2', 'Q3', 'Q4', 'Q1-26', 'Q2-26'];
+            const data = globalEmployees.length === 0 ? [0, 0, 0, 0, 0, 0] : [12, 25, 45, 52, 60, currentValK];
+
+            if (lineChart) lineChart.destroy();
+            lineChart = drawTrendLineChart('chro-roi-line-chart', labels, data, `Capability Value ROI (${currentCurrencySymbol}k)`, true);
+        }
+    </script>
+</body>
+</html>

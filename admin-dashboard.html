@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillOS | Admin Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Icons & Charts -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Style Sheets -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body class="dark-theme">
+
+    <div class="app-container">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <img src="images/logo.svg" alt="SkillOS Logo" class="brand-logo-img">
+            </div>
+            <nav class="sidebar-menu">
+                <a href="admin-dashboard.html" class="menu-item active">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="admin-users.html" class="menu-item">
+                    <i class="fa-solid fa-users-gear"></i>
+                    <span>Manage Users</span>
+                </a>
+                <a href="admin-teams.html" class="menu-item">
+                    <i class="fa-solid fa-people-group"></i>
+                    <span>Manage Teams</span>
+                </a>
+                <a href="admin-departments.html" class="menu-item">
+                    <i class="fa-solid fa-building-circle-check"></i>
+                    <span>Manage Departments</span>
+                </a>
+                <a href="admin-courses.html" class="menu-item">
+                    <i class="fa-solid fa-book-bookmark"></i>
+                    <span>Manage Courses</span>
+                </a>
+                <a href="admin-add-people.html" class="menu-item">
+                    <i class="fa-solid fa-user-plus"></i>
+                    <span>Add People</span>
+                </a>
+                <a href="admin-directory.html" class="menu-item">
+                    <i class="fa-solid fa-users"></i>
+                    <span>Performance & Directory</span>
+                </a>
+                <a href="admin-assign-task.html" class="menu-item">
+                    <i class="fa-solid fa-tasks"></i>
+                    <span>Assign Tasks</span>
+                </a>
+                <a href="view-employee-skills.html" class="menu-item">
+                    <i class="fa-solid fa-brain"></i>
+                    <span>View Employee Skills</span>
+                </a>
+                <a href="admin-settings.html" class="menu-item">
+                    <i class="fa-solid fa-screwdriver-wrench"></i>
+                    <span>System Settings</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="avatar avatar-initials" id="user-sidebar-avatar" style="background-color: var(--danger);">A</div>
+                    <div class="user-info">
+                        <span class="user-name" id="user-display-email">Loading...</span>
+                        <span class="user-role">ADMINISTRATOR</span>
+                    </div>
+                    <button class="logout-btn" id="btn-logout" title="Sign Out">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Content Area -->
+        <div class="content-wrapper">
+            <header class="top-navbar">
+                <div class="search-bar">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" placeholder="Search parameters, accounts, logs...">
+                </div>
+                <div class="navbar-actions">
+                    <div class="sync-indicator">
+                        <span class="status-dot pulsing" style="background-color: var(--danger);"></span>
+                        <span>Admin Session</span>
+                    </div>
+                    <button class="icon-btn" id="btn-theme-toggle">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                </div>
+            </header>
+
+            <main class="main-content">
+                <div class="section-header animate-slide-up">
+                    <div>
+                        <span class="text-gradient uppercase tracking-widest font-semibold text-xs">System Center</span>
+                        <h1>Administrator Dashboard</h1>
+                    </div>
+                </div>
+
+                <!-- Admin Stats -->
+                <div class="metrics-grid animate-slide-up">
+                    <div class="metric-card glassmorphic">
+                        <div class="metric-icon" style="color: var(--danger); background: rgba(239,68,68,0.1);"><i class="fa-solid fa-users"></i></div>
+                        <div class="metric-data">
+                            <span class="metric-title">Total Users</span>
+                            <h2 class="metric-value" id="stat-total-users">0</h2>
+                        </div>
+                    </div>
+                    <div class="metric-card glassmorphic">
+                        <div class="metric-icon" style="color: var(--primary); background: rgba(99,102,241,0.1);"><i class="fa-solid fa-book"></i></div>
+                        <div class="metric-data">
+                            <span class="metric-title">Active Courses</span>
+                            <h2 class="metric-value" id="stat-total-courses">0</h2>
+                        </div>
+                    </div>
+                    <div class="metric-card glassmorphic">
+                        <div class="metric-icon" style="color: var(--secondary); background: rgba(16,185,129,0.1);"><i class="fa-solid fa-database"></i></div>
+                        <div class="metric-data">
+                            <span class="metric-title">Total Records</span>
+                            <h2 class="metric-value" id="stat-db-records">0</h2>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="layout-grid animate-slide-up" style="grid-template-columns: 2fr 1fr;">
+                    
+                    <!-- Left: Registered profiles list -->
+                    <div class="panel-card glassmorphic">
+                        <h3>Registered Accounts Overview</h3>
+                        <div class="data-table-wrapper">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>User Details</th>
+                                        <th>Assigned Role</th>
+                                        <th>Department</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="users-table-body">
+                                    <tr>
+                                        <td colspan="3" style="text-align: center; color: var(--text-secondary);">Syncing records...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Right: Roles Breakdown Chart -->
+                    <div class="panel-card glassmorphic">
+                        <h3>User Roles Breakdown</h3>
+                        <div style="height: 250px; position: relative;">
+                            <canvas id="roles-breakdown-chart"></canvas>
+                        </div>
+                    </div>
+
+                </div>
+            </main>
+        </div>
+
+    </div>
+
+    <!-- Script connection -->
+    <script type="module">
+        import './js/admin.js';
+        import { drawDoughnutChart } from './js/charts.js';
+        import { db } from './firebase/firebase-config.js';
+        import {
+            collection,
+            getCountFromServer
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        let rolesChart = null;
+
+        // ── Query total document count across all Firestore collections ────
+        const KNOWN_COLLECTIONS = [
+            'users',
+            'courses',
+            'departments',
+            'learning_progress',
+            'certificates',
+            'career_paths',
+            'system'
+        ];
+
+        async function fetchTotalRecordCount() {
+            const el = document.getElementById('stat-db-records');
+            if (!el) return;
+            try {
+                const counts = await Promise.all(
+                    KNOWN_COLLECTIONS.map(name =>
+                        getCountFromServer(collection(db, name))
+                            .then(snap => snap.data().count)
+                            .catch(() => 0)
+                    )
+                );
+                const total = counts.reduce((a, b) => a + b, 0);
+                // Animate count-up
+                let current = 0;
+                const step = Math.max(1, Math.floor(total / 30));
+                const timer = setInterval(() => {
+                    current = Math.min(current + step, total);
+                    el.innerText = current.toLocaleString();
+                    if (current >= total) clearInterval(timer);
+                }, 40);
+            } catch (err) {
+                console.error('Record count failed:', err);
+                el.innerText = '—';
+            }
+        }
+
+        // ── Initialize chart at ZERO immediately on page load ──────────────
+        function initZeroChart() {
+            if (rolesChart) rolesChart.destroy();
+            const ctx = document.getElementById('roles-breakdown-chart');
+            if (!ctx) return;
+            rolesChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Employees', 'Admins', 'Other Roles'],
+                    datasets: [{
+                        data: [0, 0, 0],
+                        backgroundColor: ['#10b981', '#059669', '#34d399'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { color: '#a7f3d0', padding: 15 }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => ` ${ctx.label}: ${ctx.parsed} user${ctx.parsed !== 1 ? 's' : ''}`
+                            }
+                        }
+                    },
+                    cutout: '75%'
+                }
+            });
+        }
+
+        // Run on load — chart shows 0/0/0, records count fetched from Firebase
+        document.addEventListener('DOMContentLoaded', () => {
+            initZeroChart();
+            fetchTotalRecordCount();
+        });
+
+        // ── Live Firebase update ────────────────────────────────────────────
+        window.addEventListener('allUsersUpdated', (e) => {
+            const users = e.detail.users;
+
+            // Update stat counters
+            document.getElementById('stat-total-users').innerText = users.length;
+
+            // Populate users table
+            const body = document.getElementById('users-table-body');
+            body.innerHTML = '';
+
+            if (users.length === 0) {
+                body.innerHTML = '<tr><td colspan="3" style="text-align:center; color: var(--text-secondary);">No registered accounts in system.</td></tr>';
+            }
+
+            let employeeCount = 0;
+            let adminCount    = 0;
+            let otherCount    = 0;
+
+            users.forEach(u => {
+                if (u.role === 'employee') employeeCount++;
+                else if (u.role === 'admin') adminCount++;
+                else otherCount++;
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${u.name}</strong><br><span style="font-size:11px;color:var(--text-muted);">${u.email}</span></td>
+                    <td><span class="badge badge-${u.role || 'employee'}">${(u.role || 'employee').toUpperCase()}</span></td>
+                    <td>${(u.department || 'general').toUpperCase()}</td>
+                `;
+                body.appendChild(tr);
+            });
+
+            // ── Update doughnut with live counts — green-only theme ─────────
+            if (rolesChart) rolesChart.destroy();
+            const ctx = document.getElementById('roles-breakdown-chart');
+            if (!ctx) return;
+
+            rolesChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: [
+                        `Employees (${employeeCount})`,
+                        `Admins (${adminCount})`,
+                        `Other Roles (${otherCount})`
+                    ],
+                    datasets: [{
+                        data: [employeeCount, adminCount, otherCount],
+                        backgroundColor: ['#10b981', '#059669', '#34d399'],
+                        hoverBackgroundColor: ['#34d399', '#10b981', '#6ee7b7'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: '#a7f3d0',
+                                padding: 16,
+                                font: { size: 12 }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => ` ${ctx.label.split(' (')[0]}: ${ctx.parsed} user${ctx.parsed !== 1 ? 's' : ''}`
+                            }
+                        }
+                    },
+                    cutout: '72%'
+                }
+            });
+        });
+
+        window.addEventListener('allCoursesUpdated', (e) => {
+            const courses = e.detail.courses;
+            document.getElementById('stat-total-courses').innerText = courses.length;
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,559 @@
+/* ==========================================================================
+   SkillOS Landing Page & Portal Stylesheet (css/portal.css)
+   Green and White Theme configuration.
+   ========================================================================== */
+
+/* ---------------------------------------------------------------------------
+   1. LANDING PAGE STYLING
+   --------------------------------------------------------------------------- */
+
+/* Header / Navbar */
+.landing-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 8%;
+    position: fixed;
+    width: 100%;
+    top: 0;
+    left: 0;
+    z-index: 1000;
+    background: rgba(5, 10, 7, 0.4);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.landing-nav .brand {
+    font-family: var(--font-heading);
+    font-size: 22px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.landing-nav .nav-links {
+    display: flex;
+    gap: 24px;
+    align-items: center;
+}
+
+.landing-nav .nav-links a {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-secondary);
+}
+
+.landing-nav .nav-links a:hover {
+    color: var(--primary);
+}
+
+/* Sections General */
+section.landing-sec {
+    padding: 100px 8%;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Hero Section */
+.hero-sec {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding-top: 150px;
+}
+
+.hero-badge {
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid var(--primary);
+    padding: 6px 16px;
+    border-radius: var(--radius-full);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    margin-bottom: 24px;
+}
+
+.hero-sec h1 {
+    font-size: 56px;
+    line-height: 1.15;
+    margin-bottom: 20px;
+    max-width: 900px;
+    font-weight: 800;
+}
+
+.hero-sec p {
+    font-size: 18px;
+    color: var(--text-secondary);
+    max-width: 650px;
+    margin-bottom: 36px;
+}
+
+/* Feature Showcase Grid */
+.grid-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 24px;
+    margin-top: 40px;
+}
+
+.showcase-card {
+    padding: 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    height: 100%;
+}
+
+.showcase-card .icon-box {
+    width: 50px;
+    height: 50px;
+    border-radius: var(--radius-sm);
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(16, 185, 129, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary);
+    font-size: 20px;
+}
+
+.showcase-card h3 {
+    font-size: 18px;
+}
+
+.showcase-card p {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+}
+
+/* Section Header styling */
+.sec-header {
+    text-align: center;
+    margin-bottom: 50px;
+}
+
+.sec-header span {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 700;
+}
+
+.sec-header h2 {
+    font-size: 36px;
+    margin-top: 8px;
+}
+
+.sec-header p {
+    color: var(--text-secondary);
+    max-width: 500px;
+    margin: 12px auto 0;
+    font-size: 15px;
+}
+
+/* AI Learning / Split sections */
+.split-sec {
+    display: flex;
+    align-items: center;
+    gap: 60px;
+}
+
+.split-sec .content-side, .split-sec .visual-side {
+    flex: 1;
+}
+
+.split-sec .content-side h2 {
+    font-size: 36px;
+    margin-bottom: 20px;
+}
+
+.split-sec .content-side p {
+    color: var(--text-secondary);
+    margin-bottom: 24px;
+    font-size: 16px;
+    line-height: 1.7;
+}
+
+.split-sec .visual-side img, .split-sec .visual-side .glassmorphic-visual {
+    width: 100%;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-color);
+}
+
+.split-sec .visual-side .glassmorphic-visual {
+    background: var(--bg-card);
+    padding: 30px;
+    backdrop-filter: var(--glass-blur);
+}
+
+/* Accordion FAQs */
+.faq-accordion {
+    max-width: 800px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.faq-item {
+    border-radius: var(--radius-md);
+    overflow: hidden;
+}
+
+.faq-question {
+    width: 100%;
+    padding: 20px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 600;
+    font-size: 16px;
+    color: var(--text-primary);
+    background: var(--bg-card);
+    border-bottom: 1px solid transparent;
+}
+
+.faq-question i {
+    transition: transform var(--transition-fast);
+}
+
+.faq-item.active .faq-question {
+    border-bottom-color: var(--border-color);
+}
+
+.faq-item.active .faq-question i {
+    transform: rotate(180deg);
+}
+
+.faq-answer {
+    padding: 0 24px;
+    max-height: 0;
+    overflow: hidden;
+    transition: all var(--transition-normal);
+    color: var(--text-secondary);
+    font-size: 14px;
+    line-height: 1.6;
+    background: rgba(10, 20, 15, 0.25);
+}
+
+.faq-item.active .faq-answer {
+    padding: 20px 24px;
+    max-height: 300px;
+}
+
+/* Contact form */
+.contact-form {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 40px;
+}
+
+.contact-form h3 {
+    margin-bottom: 24px;
+    text-align: center;
+}
+
+/* Footer styling */
+.landing-footer {
+    padding: 50px 8% 30px;
+    border-top: 1px solid var(--border-color);
+    background: var(--bg-secondary);
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+}
+
+.footer-top {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 30px;
+}
+
+.footer-brand {
+    max-width: 300px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.footer-brand .logo {
+    font-family: var(--font-heading);
+    font-size: 22px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.footer-brand p {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.footer-links {
+    display: flex;
+    gap: 60px;
+}
+
+.footer-column {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.footer-column h4 {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.footer-column a {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.footer-column a:hover {
+    color: var(--primary);
+}
+
+.footer-bottom {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+/* ---------------------------------------------------------------------------
+   2. PORTAL SELECTION CARD HUB STYLING
+   --------------------------------------------------------------------------- */
+.portal-container {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 8%;
+}
+
+.portal-title-wrapper {
+    text-align: center;
+    margin-bottom: 50px;
+}
+
+.portal-title-wrapper h1 {
+    font-size: 40px;
+    font-weight: 800;
+    margin-bottom: 12px;
+}
+
+.portal-title-wrapper p {
+    color: var(--text-secondary);
+    font-size: 16px;
+}
+
+.portal-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 30px;
+    max-width: 1200px;
+    width: 100%;
+}
+
+.portal-card {
+    padding: 35px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 20px;
+    min-height: 320px;
+}
+
+.portal-card .icon-sphere {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    background: rgba(16, 185, 129, 0.08);
+    border: 1px solid rgba(16, 185, 129, 0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    color: var(--primary);
+    transition: transform var(--transition-fast);
+}
+
+.portal-card:hover .icon-sphere {
+    transform: scale(1.1) rotate(5deg);
+}
+
+.portal-card h3 {
+    font-size: 20px;
+}
+
+.portal-card p {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    flex-grow: 1;
+}
+
+.portal-card .btn {
+    width: 100%;
+}
+
+/* ---------------------------------------------------------------------------
+   3. LOGIN / SIGNUP VIEW STYLING (FOR ALL PORTALS)
+   --------------------------------------------------------------------------- */
+.login-container {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 440px;
+    padding: 40px;
+}
+
+.login-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.login-header .logo-wrapper {
+    width: 50px;
+    height: 50px;
+    margin: 0 auto 16px;
+    background: var(--primary-gradient);
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 22px;
+}
+
+.login-header h2 {
+    font-size: 24px;
+    margin-bottom: 6px;
+}
+
+.login-header p {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.login-card .btn-primary {
+    width: 100%;
+    margin-top: 10px;
+}
+
+.login-card .auth-switch {
+    margin-top: 20px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.login-card .auth-switch span {
+    color: var(--primary);
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.login-card .auth-switch span:hover {
+    text-decoration: underline;
+}
+
+/* Responsive Media Queries */
+@media (max-width: 1024px) {
+    .portal-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .split-sec {
+        flex-direction: column;
+        gap: 40px;
+    }
+}
+
+@media (max-width: 768px) {
+    .portal-grid {
+        grid-template-columns: 1fr;
+    }
+    .landing-nav .nav-links {
+        display: none;
+    }
+    .hero-sec h1 {
+        font-size: 38px;
+    }
+    .hero-sec p {
+        font-size: 15px;
+    }
+    section.landing-sec {
+        padding: 60px 5%;
+    }
+}
+
+/* ==========================================================================
+   4. GOOGLE AUTH BUTTON & DIVIDER STYLING
+   ========================================================================== */
+.auth-divider {
+    text-align: center;
+    margin: 20px 0;
+    color: var(--text-muted);
+    font-size: 12px;
+    position: relative;
+}
+.auth-divider span {
+    background: var(--bg-primary);
+    padding: 0 10px;
+    position: relative;
+    z-index: 1;
+    font-weight: 500;
+}
+.auth-divider::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    border-top: 1px solid var(--border-color);
+    z-index: 0;
+}
+
+.btn-google {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    padding: 12px;
+    border-radius: var(--radius-md);
+    font-family: var(--font-primary);
+    font-size: 14px;
+    font-weight: 600;
+    background: var(--bg-primary);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: var(--transition-fast);
+}
+.btn-google:hover {
+    background: var(--bg-secondary);
+    border-color: var(--primary);
+    transform: translateY(-1.5px);
+    box-shadow: var(--shadow-main);
+}
+.btn-google i {
+    font-size: 16px;
+}
+
